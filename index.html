@@ -1749,7 +1749,6 @@
                                 <th><i class="bi bi-diagram-3"></i> Ligne</th>
                                 <th><i class="bi bi-tags"></i> Catégorie</th>
                                 <th><i class="bi bi-exclamation-triangle"></i> Écart</th>
-                                <th><i class="bi bi-search"></i> Cause</th>
                                 <th><i class="bi bi-wrench"></i> Action</th>
                                 <th><i class="bi bi-person"></i> Pilote</th>
                                 <th><i class="bi bi-clock"></i> Deadline</th>
@@ -2470,7 +2469,6 @@
                     photoName: '',
                     photoData: '',
                     description: '',
-                    cause: '',
                     action: '',
                     pilote: '',
                     deadline: ''
@@ -2529,13 +2527,12 @@
                     const isComplete =
                         !!discrepancy.photoData &&
                         (discrepancy.description || '').trim() !== '' &&
-                        (discrepancy.cause || '').trim() !== '' &&
                         (discrepancy.action || '').trim() !== '' &&
                         (discrepancy.pilote || '').trim() !== '' &&
                         (discrepancy.deadline || '').trim() !== '';
 
                     if (!isComplete) {
-                        alert(`Question ${i + 1} en NOK : veuillez remplir tous les champs Écart (photo, description, cause, action, pilote, deadline).`);
+                        alert(`Question ${i + 1} en NOK : veuillez remplir tous les champs Écart (photo, description, action, pilote, deadline).`);
                         return false;
                     }
                 }
@@ -2596,10 +2593,6 @@
                             <textarea class="ecart-description" placeholder="Décrire l'écart..."></textarea>
                         </div>
                         <div>
-                            <label><i class="bi bi-search"></i> Cause</label>
-                            <textarea class="ecart-cause" placeholder="Décrire la cause..."></textarea>
-                        </div>
-                        <div>
                             <label><i class="bi bi-wrench"></i> Action</label>
                             <textarea class="ecart-action" placeholder="Décrire l'action..."></textarea>
                         </div>
@@ -2615,7 +2608,6 @@
                 `;
 
                 const descriptionInput = ecartBox.querySelector('.ecart-description');
-                const causeInput = ecartBox.querySelector('.ecart-cause');
                 const actionInput = ecartBox.querySelector('.ecart-action');
                 const piloteInput = ecartBox.querySelector('.ecart-pilote');
                 const deadlineInput = ecartBox.querySelector('.ecart-deadline');
@@ -2624,7 +2616,6 @@
                 const photoPreview = ecartBox.querySelector('.ecart-photo-preview');
 
                 descriptionInput.value = discrepancyData.description || '';
-                causeInput.value = discrepancyData.cause || '';
                 actionInput.value = discrepancyData.action || '';
                 piloteInput.value = discrepancyData.pilote || '';
                 deadlineInput.value = discrepancyData.deadline || '';
@@ -2641,11 +2632,6 @@
                     const entry = ensureDiscrepancy(sectionName, i);
                     entry.description = this.value;
                     console.log(`[ECART] ${sectionName}[${i}] description = "${this.value}"`);                });
-                causeInput.addEventListener('input', function() {
-                    const entry = ensureDiscrepancy(sectionName, i);
-                    entry.cause = this.value;
-                    console.log(`[ECART] ${sectionName}[${i}] cause = "${this.value}"`);
-                });
                 actionInput.addEventListener('input', function() {
                     const entry = ensureDiscrepancy(sectionName, i);
                     entry.action = this.value;
@@ -2805,7 +2791,7 @@
             });
             
             // Stocker les discrepancies par section comme JSON string
-            // Les champs sont: photoName, photoData, description, cause, action, pilote, deadline
+            // Les champs sont: photoName, photoData, description, action, pilote, deadline
             // IMPORTANT: Utiliser une boucle for pour garantir que tous les indices correspondent aux questions
             const discrepanciesNested = sectionOrder.map(section => {
                 const sectionDiscrepancies = discrepancies[section] || [];
@@ -2820,7 +2806,6 @@
                             photoName: String(d.photoName || ''),
                             photoData: String(d.photoData || ''),
                             description: String(d.description || ''),
-                            cause: String(d.cause || ''),
                             action: String(d.action || ''),
                             pilote: String(d.pilote || ''),
                             deadline: String(d.deadline || '')
@@ -2836,7 +2821,7 @@
             // Log detaillé des discrepancies non vides
             discrepanciesNested.forEach((sectionDisc, sIdx) => {
                 sectionDisc.forEach((d, qIdx) => {
-                    if (d && (d.description || d.cause || d.pilote)) {
+                    if (d && (d.description || d.action || d.pilote)) {
                         console.log(`[SAVE] Section ${sectionOrder[sIdx]}[${qIdx}]:`, d);
                     }
                 });
@@ -3237,7 +3222,6 @@
                             line: lineValue,
                             category: labelMap[category] || category,
                             description: details.description || '',
-                            cause: details.cause || '',
                             action: details.action || '',
                             pilote: details.pilote || '',
                             deadline: details.deadline || '',
@@ -3381,7 +3365,6 @@
                 <th>Catégorie</th>
                 <th>Écart</th>
                 <th>Photo</th>
-                <th>Cause</th>
                 <th>Action</th>
                 <th>Pilote</th>
                 <th>Deadline</th>
@@ -3404,7 +3387,6 @@
                 <td>${row.category || '-'}</td>
                 <td>${row.description || '-'}</td>
                 <td class="photo-cell">${photoCell}</td>
-                <td>${row.cause || '-'}</td>
                 <td>${row.action || '-'}</td>
                 <td>${row.pilote || '-'}</td>
                 <td>${row.deadline || '-'}</td>
@@ -3478,7 +3460,6 @@
                     { header: 'Categorie', key: 'category', width: 26 },
                     { header: 'Ecart', key: 'description', width: 36 },
                     { header: 'Photo', key: 'photo', width: 20 },
-                    { header: 'Cause', key: 'cause', width: 30 },
                     { header: 'Action', key: 'action', width: 30 },
                     { header: 'Pilote', key: 'pilote', width: 24 },
                     { header: 'Deadline', key: 'deadline', width: 14 },
@@ -3503,7 +3484,6 @@
                         category: row.category || '-',
                         description: row.description || '-',
                         photo: '',
-                        cause: row.cause || '-',
                         action: row.action || '-',
                         pilote: row.pilote || '-',
                         deadline: row.deadline || '-',
@@ -3607,10 +3587,6 @@
                     ? `<div class="pdca-edit-cell"><i class="bi bi-pencil-fill pdca-edit-icon"></i><textarea class="pdca-inline-textarea" data-field="description">${escapeHtml(row.description || '')}</textarea></div>${row.photoData ? '<img src="' + row.photoData + '" class="pdca-photo" alt="Photo écart">' : ''}`
                     : `<div>${row.description || '-'}</div>${row.photoData ? '<img src="' + row.photoData + '" class="pdca-photo" alt="Photo écart">' : ''}`;
 
-                const causeCell = isEditing
-                    ? `<div class="pdca-edit-cell"><i class="bi bi-pencil-fill pdca-edit-icon"></i><textarea class="pdca-inline-textarea" data-field="cause">${escapeHtml(row.cause || '')}</textarea></div>`
-                    : `${row.cause || '-'}`;
-
                 const actionCell = isEditing
                     ? `<div class="pdca-edit-cell"><i class="bi bi-pencil-fill pdca-edit-icon"></i><textarea class="pdca-inline-textarea" data-field="action">${escapeHtml(row.action || '')}</textarea></div>`
                     : `${row.action || '-'}`;
@@ -3635,7 +3611,6 @@
                     <td>
                         ${descriptionCell}
                     </td>
-                    <td>${causeCell}</td>
                     <td>${actionCell}</td>
                     <td>${piloteCell}</td>
                     <td class="${isOverdue ? 'pdca-deadline-alert' : ''}">${deadlineCell}</td>
@@ -3720,7 +3695,6 @@
             }
 
             const newDescription = (rowElement.querySelector('[data-field="description"]') || {}).value || '';
-            const newCause = (rowElement.querySelector('[data-field="cause"]') || {}).value || '';
             const newAction = (rowElement.querySelector('[data-field="action"]') || {}).value || '';
             const newPilote = (rowElement.querySelector('[data-field="pilote"]') || {}).value || '';
             const newDeadline = (rowElement.querySelector('[data-field="deadline"]') || {}).value || '';
@@ -3733,7 +3707,6 @@
             discrepanciesNested[row.sectionIndex][row.questionIndex] = {
                 ...existing,
                 description: String(newDescription || ''),
-                cause: String(newCause || ''),
                 action: String(newAction || ''),
                 pilote: String(newPilote || ''),
                 deadline: String(newDeadline || '')
