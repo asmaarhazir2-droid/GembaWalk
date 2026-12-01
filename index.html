@@ -3044,7 +3044,10 @@
                 'RH': 'Former aujourd’hui, performer demain',
                 'Matière': 'La bonne matière, au bon endroit, au bon moment'
             };
-            const slogan = slogans[categoryLabel] || 'Ensemble vers l’excellence opérationnelle';
+            const categoryNames = categoryLabel.split(' / ');
+            const slogan = categoryNames.length === 1
+                ? (slogans[categoryLabel] || 'Ensemble vers l’excellence opérationnelle')
+                : 'Ensemble vers l’excellence opérationnelle';
             const todayStr = new Date().toLocaleDateString('fr-FR');
             const focusPrefix = !dateFilter || dateFilter === todayStr
                 ? "Aujourd'hui focus"
@@ -3158,7 +3161,7 @@
                 'Standard': 'Standard'
             };
 
-            let lowestSection = null;
+            const lowestSections = [];
             let lowestPercent = Number.POSITIVE_INFINITY;
 
             sectionOrder.forEach((section, sectionIndex) => {
@@ -3178,16 +3181,19 @@
                 const percent = (okCount / totalCount) * 100;
                 if (percent < lowestPercent) {
                     lowestPercent = percent;
-                    lowestSection = labelMap[section] || section;
+                    lowestSections.length = 0;
+                    lowestSections.push(labelMap[section] || section);
+                } else if (Math.abs(percent - lowestPercent) < 0.000001) {
+                    lowestSections.push(labelMap[section] || section);
                 }
             });
 
-            if (!lowestSection || !isFinite(lowestPercent)) {
+            if (lowestSections.length === 0 || !isFinite(lowestPercent)) {
                 hideFocusAlert();
                 return;
             }
 
-            showFocusAlert(lowestSection, lowestPercent, dateFilter);
+            showFocusAlert(lowestSections.join(' / '), lowestPercent, dateFilter);
         }
 
         function initPDCA() {
