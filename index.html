@@ -2817,35 +2817,6 @@
             summaryEl.textContent = `OK: ${okCount} / ${total}`;
         }
 
-        function validateSectionBeforeNext(section) {
-            const questions = questionsData[section] || [];
-            const answers = responses[section] || [];
-
-            for (let i = 0; i < questions.length; i++) {
-                if (!answers[i]) {
-                    alert(`Veuillez répondre à la question ${i + 1} avant de continuer.`);
-                    return false;
-                }
-
-                if (answers[i] === 'NOK') {
-                    const discrepancy = ensureDiscrepancy(section, i);
-                    const isComplete =
-                        !!discrepancy.photoData &&
-                        (discrepancy.description || '').trim() !== '' &&
-                        (discrepancy.action || '').trim() !== '' &&
-                        (discrepancy.pilote || '').trim() !== '' &&
-                        (discrepancy.deadline || '').trim() !== '';
-
-                    if (!isComplete) {
-                        alert(`Question ${i + 1} en NOK : veuillez remplir tous les champs Écart (photo, description, action, pilote, deadline).`);
-                        return false;
-                    }
-                }
-            }
-
-            return true;
-        }
-
         // Render questions for a given section title
         function renderQuestionsSection(section) {
             currentSection = section;
@@ -3007,13 +2978,11 @@
             if (idx >= 0 && idx < sectionOrder.length - 1) {
                 nextBtn.textContent = 'Suivant';
                 nextBtn.onclick = function() {
-                    if (!validateSectionBeforeNext(section)) return;
                     renderQuestionsSection(sectionOrder[idx+1]);
                 };
             } else {
                 nextBtn.textContent = 'Terminer';
                 nextBtn.onclick = function() {
-                    if (!validateSectionBeforeNext(section)) return;
                     showFinalSummary();
                 };
             }
