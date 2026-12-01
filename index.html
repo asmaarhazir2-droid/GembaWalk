@@ -253,6 +253,174 @@
             flex-direction: column;
             gap: 6px;
         }
+        .section-choice-hint {
+            color: #64748b;
+            font-size: 13px;
+        }
+        .random-section-button {
+            align-self: flex-start;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 16px;
+            color: #ffffff;
+            background: linear-gradient(135deg, #002857, #145da0);
+            border: 0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .random-section-button:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 12px rgba(0, 40, 87, 0.2);
+        }
+        .random-section-button:disabled {
+            cursor: wait;
+            opacity: 0.8;
+        }
+        .random-section-result {
+            min-height: 20px;
+            max-width: 100%;
+            margin-top: 6px;
+            color: #002857;
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.4;
+            text-align: center;
+        }
+        .random-section-selected {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            max-width: 680px;
+            margin: 14px auto 0;
+            padding: 18px 24px;
+            color: #ffffff;
+            background: linear-gradient(135deg, #002857, #145da0);
+            border-radius: 14px;
+            box-shadow: 0 8px 22px rgba(0, 40, 87, 0.2);
+            animation: invitationReveal 0.45s ease-out both;
+        }
+        .random-section-selected-label {
+            color: #d7eaff;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+        .random-section-selected-name {
+            color: #ffffff;
+            font-size: 30px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+        .random-section-invitation {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            max-width: 680px;
+            margin: 16px auto 4px;
+            padding: 18px 22px;
+            border: 1px solid #d5e5f5;
+            border-left: 5px solid #ff7514;
+            border-radius: 14px;
+            background: linear-gradient(120deg, #f1f7ff 0%, #ffffff 58%, #fff5e9 100%);
+            color: #002857;
+            font-size: 21px;
+            font-weight: 700;
+            line-height: 1.4;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(0, 40, 87, 0.1);
+            animation: invitationReveal 0.55s ease-out both;
+        }
+        .random-section-invitation::before {
+            content: '✦';
+            flex: 0 0 auto;
+            color: #ff7514;
+            font-size: 28px;
+            line-height: 1;
+        }
+        @keyframes invitationReveal {
+            from {
+                opacity: 0;
+                transform: translateY(10px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .section-wheel-stage {
+            position: relative;
+            width: min(100%, 340px);
+            margin: 12px auto 4px;
+        }
+        .section-wheel-pointer {
+            position: absolute;
+            z-index: 2;
+            top: -3px;
+            left: 50%;
+            width: 0;
+            height: 0;
+            transform: translateX(-50%);
+            border-left: 14px solid transparent;
+            border-right: 14px solid transparent;
+            border-top: 28px solid #ff7514;
+            filter: drop-shadow(0 2px 2px rgba(0, 40, 87, 0.25));
+        }
+        #sectionWheel {
+            display: block;
+            width: 100%;
+            overflow: visible;
+            filter: drop-shadow(0 8px 14px rgba(0, 40, 87, 0.18));
+        }
+        #sectionWheel .wheel-slice {
+            stroke: #ffffff;
+            stroke-width: 3;
+        }
+        #sectionWheel .wheel-label {
+            fill: #ffffff;
+            font-size: 10px;
+            font-weight: 700;
+            text-anchor: middle;
+            dominant-baseline: middle;
+            pointer-events: none;
+        }
+        #sectionWheel .wheel-center {
+            fill: #ffffff;
+            stroke: #002857;
+            stroke-width: 5;
+        }
+        #sectionWheel.spinning {
+            transition: transform 5.2s cubic-bezier(0.12, 0.72, 0.12, 1);
+        }
+        @media (max-width: 480px) {
+            .section-wheel-stage {
+                width: min(100%, 290px);
+            }
+            .random-section-button {
+                align-self: stretch;
+            }
+            .random-section-invitation {
+                gap: 8px;
+                padding: 14px;
+                font-size: 17px;
+            }
+            .random-section-selected {
+                padding: 15px 18px;
+            }
+            .random-section-selected-name {
+                font-size: 25px;
+            }
+            .random-section-invitation::before {
+                font-size: 22px;
+            }
+        }
         .form-label {
             font-size: 13px;
             font-weight: 600;
@@ -1656,9 +1824,18 @@
                                 <option value="ENGINE">ENGINE</option>
                                 <option value="Smalls_NISSAN">Smalls/NISSAN</option>
                             </select>
+                            <span class="section-choice-hint">Choisissez une section manuellement ou lancez la roue.</span>
+                            <div class="section-wheel-stage" aria-label="Roue de tirage au sort des sections">
+                                <span class="section-wheel-pointer" aria-hidden="true"></span>
+                                <svg id="sectionWheel" viewBox="0 0 320 320" role="img" aria-label="Sections d'audit disponibles"></svg>
+                            </div>
+                            <button type="button" class="random-section-button" id="randomSectionButton">
+                                <i class="bi bi-arrow-repeat"></i> Lancer la roue aléatoire
+                            </button>
+                            <div id="randomSectionResult" class="random-section-result" aria-live="polite"></div>
                         </div>
 
-                        <div class="form-group">
+                        <div class="form-group" id="zoneGroup">
                             <label class="form-label"><i class="bi bi-geo-alt"></i> Zone</label>
                             <select id="zone">
                                 <option value="">-- Sélectionner la zone --</option>
@@ -2008,6 +2185,67 @@
         const zoneSelect = document.getElementById('zone');
         const categorySelect = document.getElementById('category');
         const machineNumberInput = document.getElementById('machineNumber');
+        const zoneGroup = document.getElementById('zoneGroup');
+        const randomSectionButton = document.getElementById('randomSectionButton');
+        const sectionWheel = document.getElementById('sectionWheel');
+        const randomSectionResult = document.getElementById('randomSectionResult');
+        let randomSectionWithoutZone = false;
+        let sectionWheelRotation = 0;
+
+        function buildSectionWheel() {
+            const options = Array.from(workstationSelect.options).filter(option => option.value);
+            const center = 160;
+            const radius = 150;
+            const labelRadius = 101;
+            const segmentAngle = 360 / options.length;
+            const colors = ['#002857', '#145da0', '#168aad', '#2a9d8f', '#7a9e2f', '#e07a18', '#c1443c'];
+
+            options.forEach((option, index) => {
+                const startAngle = -90 + index * segmentAngle;
+                const endAngle = startAngle + segmentAngle;
+                const startRadians = startAngle * Math.PI / 180;
+                const endRadians = endAngle * Math.PI / 180;
+                const startX = center + radius * Math.cos(startRadians);
+                const startY = center + radius * Math.sin(startRadians);
+                const endX = center + radius * Math.cos(endRadians);
+                const endY = center + radius * Math.sin(endRadians);
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('class', 'wheel-slice');
+                path.setAttribute('fill', colors[index % colors.length]);
+                path.setAttribute('d', `M ${center} ${center} L ${startX} ${startY} A ${radius} ${radius} 0 0 1 ${endX} ${endY} Z`);
+                sectionWheel.appendChild(path);
+
+                const labelAngle = (startAngle + endAngle) / 2;
+                const labelRadians = labelAngle * Math.PI / 180;
+                const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                label.setAttribute('class', 'wheel-label');
+                label.setAttribute('x', String(center + labelRadius * Math.cos(labelRadians)));
+                label.setAttribute('y', String(center + labelRadius * Math.sin(labelRadians)));
+                label.setAttribute('font-size', option.textContent.length > 10 ? '8' : '10');
+                label.textContent = option.textContent;
+                sectionWheel.appendChild(label);
+            });
+
+            const centerCap = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            centerCap.setAttribute('class', 'wheel-center');
+            centerCap.setAttribute('cx', String(center));
+            centerCap.setAttribute('cy', String(center));
+            centerCap.setAttribute('r', '23');
+            sectionWheel.appendChild(centerCap);
+
+            const centerIcon = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            centerIcon.setAttribute('x', String(center));
+            centerIcon.setAttribute('y', String(center + 1));
+            centerIcon.setAttribute('fill', '#002857');
+            centerIcon.setAttribute('font-size', '18');
+            centerIcon.setAttribute('font-weight', '700');
+            centerIcon.setAttribute('text-anchor', 'middle');
+            centerIcon.setAttribute('dominant-baseline', 'middle');
+            centerIcon.textContent = '?';
+            sectionWheel.appendChild(centerIcon);
+        }
+
+        buildSectionWheel();
 
         function getUsers() {
             return cachedUsers;
@@ -2286,6 +2524,8 @@
 
         workstationSelect.addEventListener('change', function() {
             const selectedWorkstation = this.value;
+            const isRandomSelection = randomSectionWithoutZone;
+            randomSectionWithoutZone = false;
             const machineNumberGroup = document.getElementById('machineNumberGroup');
             const categoryGroup = document.getElementById('categoryGroup');
             
@@ -2294,6 +2534,10 @@
             categorySelect.value = '';
             machineNumberInput.value = '';
             document.getElementById('questionsContainer').classList.remove('active');
+            zoneGroup.style.display = isRandomSelection ? 'none' : '';
+            if (!isRandomSelection) {
+                randomSectionResult.textContent = '';
+            }
             
             // Cacher les deux groupes par défaut
             machineNumberGroup.style.display = 'none';
@@ -2302,7 +2546,10 @@
             // Déterminer si c'est Machine ou Ligne
             const isMachine = selectedWorkstation === 'CRA' || selectedWorkstation === 'WPA';
             
-            if (isMachine) {
+            if (isRandomSelection) {
+                machineNumberInput.disabled = true;
+                categorySelect.disabled = true;
+            } else if (isMachine) {
                 // CRA/WPA : le numéro de machine n'est pas nécessaire.
                 machineNumberInput.disabled = true;
                 categorySelect.disabled = true;
@@ -2334,6 +2581,73 @@
                     zoneSelect.appendChild(option);
                 });
             }
+
+            if (isRandomSelection) {
+                renderQuestionsSection('Sécurité');
+            }
+        });
+
+        randomSectionButton.addEventListener('click', function() {
+            const sections = Array.from(workstationSelect.options).filter(option => option.value);
+            if (sections.length === 0) {
+                randomSectionResult.textContent = 'Aucune section disponible pour le tirage.';
+                return;
+            }
+
+            randomSectionButton.disabled = true;
+            workstationSelect.disabled = true;
+            sectionWheel.classList.add('spinning');
+            randomSectionResult.textContent = 'La roue tourne...';
+            document.getElementById('questionsContainer').classList.remove('active');
+
+            const selectedIndex = Math.floor(Math.random() * sections.length);
+            const selectedSection = sections[selectedIndex];
+            const segmentAngle = 360 / sections.length;
+            const desiredRotation = (360 - ((selectedIndex + 0.5) * segmentAngle) % 360) % 360;
+            const currentRotation = ((sectionWheelRotation % 360) + 360) % 360;
+            const extraRotation = (desiredRotation - currentRotation + 360) % 360;
+            sectionWheelRotation += 6 * 360 + extraRotation;
+
+            let spinCompleted = false;
+            let spinFallback;
+            const finishSpin = () => {
+                if (spinCompleted) return;
+                spinCompleted = true;
+                clearTimeout(spinFallback);
+                sectionWheel.removeEventListener('transitionend', onWheelStop);
+                sectionWheel.classList.remove('spinning');
+                workstationSelect.value = selectedSection.value;
+                workstationSelect.disabled = false;
+                randomSectionButton.disabled = false;
+                randomSectionWithoutZone = true;
+                workstationSelect.dispatchEvent(new Event('change', { bubbles: true }));
+                randomSectionResult.replaceChildren();
+                const selectedDisplay = document.createElement('div');
+                selectedDisplay.className = 'random-section-selected';
+                const selectedLabel = document.createElement('span');
+                selectedLabel.className = 'random-section-selected-label';
+                selectedLabel.textContent = 'Section tirée au sort';
+                const selectedName = document.createElement('strong');
+                selectedName.className = 'random-section-selected-name';
+                selectedName.textContent = selectedSection.textContent;
+                selectedDisplay.append(selectedLabel, selectedName);
+                randomSectionResult.appendChild(selectedDisplay);
+                const invitation = document.createElement('span');
+                invitation.className = 'random-section-invitation';
+                invitation.textContent = "Let's discover together: is your section audit-ready?";
+                randomSectionResult.appendChild(invitation);
+            };
+            const onWheelStop = event => {
+                if (event.target === sectionWheel && event.propertyName === 'transform') {
+                    finishSpin();
+                }
+            };
+            sectionWheel.addEventListener('transitionend', onWheelStop);
+            sectionWheel.getBoundingClientRect();
+            requestAnimationFrame(() => {
+                sectionWheel.style.transform = `rotate(${sectionWheelRotation}deg)`;
+            });
+            spinFallback = setTimeout(finishSpin, 6000);
         });
 
         zoneSelect.addEventListener('change', function() {
@@ -2864,8 +3178,15 @@
 
         function resetForms() {
             workstationSelect.value = '';
+            workstationSelect.disabled = false;
             zoneSelect.innerHTML = '<option value="">-- Sélectionner la zone --</option>';
+            zoneGroup.style.display = '';
             machineNumberInput.value = '';
+            randomSectionWithoutZone = false;
+            randomSectionButton.disabled = false;
+            workstationSelect.disabled = false;
+            sectionWheel.classList.remove('spinning');
+            randomSectionResult.textContent = '';
             document.getElementById('machineNumberGroup').style.display = 'none';
             categorySelect.value = '';
             document.getElementById('categoryGroup').style.display = 'none';
