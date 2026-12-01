@@ -1671,6 +1671,7 @@
                 </div>
 
                 <div id="dashboard-section" class="content-section">
+                    <h2 id="dashboardResultsTitle" style="color: #002857; margin: 0 0 20px;"><i class="bi bi-graph-up"></i> Résultats de Gemba d'aujourd'hui</h2>
                     <div id="focusAlert" class="focus-alert"></div>
                     <div class="dashboard-container">
                         <div class="date-filter-wrapper">
@@ -2940,9 +2941,24 @@
             document.getElementById('dateDisplay').textContent = dateString;
         }
 
+        function updateDashboardResultsTitle(dateFilter = null) {
+            const title = document.getElementById('dashboardResultsTitle');
+            if (!title) return;
+
+            const today = new Date().toLocaleDateString('fr-FR');
+            if (!dateFilter) {
+                title.innerHTML = '<i class="bi bi-graph-up"></i> Résultats de Gemba - toutes les dates';
+            } else if (dateFilter === today) {
+                title.innerHTML = '<i class="bi bi-graph-up"></i> Résultats de Gemba d\'aujourd\'hui';
+            } else {
+                title.innerHTML = `<i class="bi bi-graph-up"></i> Résultats de Gemba du ${dateFilter}`;
+            }
+        }
+
         // ===== DASHBOARD FUNCTIONS =====
         let charts = {};
         let selectedDate = null;  // Store the selected date filter
+        let dateFilterInitialized = false;
         let pdcaRows = [];
         let pdcaCompletionStatus = {};
         let pdcaRowLookup = {};
@@ -3788,6 +3804,7 @@
         function loadDateHistory() {
             const allData = cachedResults;
             const dateHistorySelect = document.getElementById('dateHistorySelect');
+            const today = new Date().toLocaleDateString('fr-FR');
             
             // Extract unique dates
             const uniqueDates = new Set();
@@ -3795,6 +3812,9 @@
                 const date = new Date(audit.timestamp).toLocaleDateString('fr-FR');
                 uniqueDates.add(date);
             });
+            if (!uniqueDates.has(today)) {
+                uniqueDates.add(today);
+            }
 
             // Sort dates in descending order (newest first)
             const sortedDates = Array.from(uniqueDates).sort((a, b) => {
@@ -3812,8 +3832,18 @@
                 dateHistorySelect.appendChild(option);
             });
 
-            // Add listener for date selection
-            dateHistorySelect.addEventListener('change', function() {
+            // Par défaut, afficher les résultats d'aujourd'hui.
+            // Conserver la date choisie lors des actualisations en temps réel.
+            if (!dateFilterInitialized) {
+                selectedDate = today;
+                dateFilterInitialized = true;
+            } else if (selectedDate && !sortedDates.includes(selectedDate)) {
+                selectedDate = today;
+            }
+            dateHistorySelect.value = selectedDate;
+
+            // Replace the listener to avoid duplicate filters after real-time refreshes.
+            dateHistorySelect.onchange = function() {
                 selectedDate = this.value || null;
                 // Refresh both charts when date is selected
                 displayAverageByWorkstationChart(selectedDate);
@@ -3821,7 +3851,14 @@
                 updateCategorySummaryChips(selectedDate);
                 updateTodayFocusAlert(selectedDate);
                 updateDate(selectedDate);
-            });
+                updateDashboardResultsTitle(selectedDate);
+            };
+
+            displayAverageByWorkstationChart(selectedDate);
+            updateCategorySummaryChips(selectedDate);
+            updateTodayFocusAlert(selectedDate);
+            updateDate(selectedDate);
+            updateDashboardResultsTitle(selectedDate);
         }
 
         function loadAuditCategorySelect() {
