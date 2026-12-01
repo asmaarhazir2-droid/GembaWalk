@@ -73,50 +73,52 @@
         }
         .focus-alert {
             position: relative;
-            margin: 0 0 15px 0;
+            width: fit-content;
+            max-width: 100%;
+            margin: 0 auto 15px;
             font-family: Arial, sans-serif;
             font-size: 14px;
             font-weight: 700;
             display: none;
-            animation: focusBlink 1s infinite;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: center;
-            gap: 0;
+            gap: 10px;
         }
         .focus-icon {
-            background-color: #ffffff;
+            background-color: #fff1f0;
             color: #c62828;
-            padding: 10px 12px;
-            border: 1px solid #c62828;
-            border-right: none;
-            border-radius: 8px 0 0 8px;
-            font-size: 18px;
-            line-height: 1;
+            padding: 10px;
+            border-radius: 12px;
+            font-size: 20px;
+            line-height: 1.2;
+            box-shadow: 0 4px 12px rgba(198, 40, 40, 0.12);
         }
         .focus-text {
-            background-color: #c62828;
+            background: linear-gradient(135deg, #c62828, #e34b42);
             color: #ffffff;
-            padding: 10px 14px;
-            border-radius: 0 8px 8px 0;
-            border: 1px solid #c62828;
+            padding: 12px 18px;
+            border-radius: 12px;
+            box-shadow: 0 5px 16px rgba(198, 40, 40, 0.2);
+            line-height: 1.5;
+            text-align: center;
         }
         .focus-slogan-banner {
-            background-color: transparent;
-            color: #FF7514;
-            padding: 8px 0;
-            border-radius: 0;
+            width: fit-content;
+            max-width: 100%;
+            background: #fff7ed;
+            color: #a94700;
+            padding: 10px 16px;
+            border: 1px solid #ffe0c2;
+            border-radius: 12px;
             font-family: Arial, sans-serif;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 700;
-            max-width: 520px;
+            line-height: 1.6;
             display: none;
-            margin-top: 10px;
-            margin-left: auto;
-            text-align: right;
-        }
-        @keyframes focusBlink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.3; }
+            margin: 14px auto 0;
+            text-align: center;
+            box-shadow: 0 4px 14px rgba(0, 40, 87, 0.07);
         }
         select {
             background-color: #ffffff;
@@ -1430,10 +1432,18 @@
             }
             .focus-alert {
                 font-size: 12px;
-                margin: 0 0 10px 0;
+                margin: 0 auto 10px;
             }
-            .focus-icon, .focus-text {
-                padding: 8px 10px;
+            .focus-icon {
+                padding: 8px;
+                font-size: 17px;
+            }
+            .focus-text {
+                padding: 9px 12px;
+            }
+            .focus-slogan-banner {
+                padding: 9px 12px;
+                font-size: 12px;
             }
             .app-credit {
                 font-size: 10px;
@@ -3042,12 +3052,13 @@
                 'Amélioration continue': 'Ensemble vers le progrès continu',
                 'Equipement': 'Anticiper la panne, sécuriser la production',
                 'RH': 'Former aujourd’hui, performer demain',
-                'Matière': 'La bonne matière, au bon endroit, au bon moment'
+                'Matière': 'La bonne matière, au bon endroit, au bon moment',
+                'Standard': 'Le standard respecté, la qualité assurée'
             };
             const categoryNames = categoryLabel.split(' / ');
-            const slogan = categoryNames.length === 1
-                ? (slogans[categoryLabel] || 'Ensemble vers l’excellence opérationnelle')
-                : 'Ensemble vers l’excellence opérationnelle';
+            const slogan = categoryNames
+                .map(category => slogans[category] || 'Ensemble vers l’excellence opérationnelle')
+                .join(' • ');
             const todayStr = new Date().toLocaleDateString('fr-FR');
             const focusPrefix = !dateFilter || dateFilter === todayStr
                 ? "Aujourd'hui focus"
@@ -3061,7 +3072,7 @@
                 { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: 'back.out(1.5)' }
             );
 
-            focusSloganBanner.textContent = `"${slogan}"`;
+            focusSloganBanner.textContent = slogan;
             focusSloganBanner.style.display = 'block';
         }
 
