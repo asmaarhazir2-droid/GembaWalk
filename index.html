@@ -522,6 +522,27 @@
             margin: 0;
             display: block;
         }
+        .ecart-camera-input {
+            display: none !important;
+        }
+        .take-photo-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 8px;
+            padding: 9px 13px;
+            color: #ffffff;
+            background: #002857;
+            border: 0;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .take-photo-button:hover {
+            background: #145da0;
+        }
         .ecart-grid textarea {
             min-height: 70px;
             resize: vertical;
@@ -2861,6 +2882,8 @@
                         <div>
                             <label><i class="bi bi-camera"></i> Photo</label>
                             <input type="file" accept="image/*" class="ecart-photo-input">
+                            <input type="file" accept="image/*" capture="environment" class="ecart-camera-input" aria-label="Prendre une photo sur place">
+                            <button type="button" class="take-photo-button"><i class="bi bi-camera-fill"></i> Prendre une photo sur place</button>
                             <div class="ecart-photo-name"></div>
                             <img class="ecart-photo-preview" alt="Aperçu photo écart">
                         </div>
@@ -2888,6 +2911,8 @@
                 const piloteInput = ecartBox.querySelector('.ecart-pilote');
                 const deadlineInput = ecartBox.querySelector('.ecart-deadline');
                 const photoInput = ecartBox.querySelector('.ecart-photo-input');
+                const cameraInput = ecartBox.querySelector('.ecart-camera-input');
+                const takePhotoButton = ecartBox.querySelector('.take-photo-button');
                 const photoName = ecartBox.querySelector('.ecart-photo-name');
                 const photoPreview = ecartBox.querySelector('.ecart-photo-preview');
 
@@ -2924,13 +2949,17 @@
                     console.log(`[ECART] ${sectionName}[${i}] deadline = "${this.value}"`);
                 });
 
-                photoInput.addEventListener('change', function(event) {
+                takePhotoButton.addEventListener('click', function() {
+                    cameraInput.click();
+                });
+
+                function handlePhotoSelection(event) {
                     const file = event.target.files && event.target.files[0];
                     if (!file) return;
 
                     if (!file.type || !file.type.startsWith('image/')) {
                         alert('Veuillez choisir un fichier image valide.');
-                        photoInput.value = '';
+                        event.target.value = '';
                         return;
                     }
 
@@ -2942,13 +2971,17 @@
                             photoName.textContent = `Fichier: ${file.name}`;
                             photoPreview.src = String(compressedData || '');
                             photoPreview.style.display = 'block';
+                            event.target.value = '';
                         })
                         .catch(err => {
                             console.error('Erreur compression image:', err);
                             alert('Impossible de traiter la photo. Veuillez réessayer avec une autre image.');
-                            photoInput.value = '';
+                            event.target.value = '';
                         });
-                });
+                }
+
+                photoInput.addEventListener('change', handlePhotoSelection);
+                cameraInput.addEventListener('change', handlePhotoSelection);
 
                 item.appendChild(ecartBox);
                 questionsContainer.appendChild(item);
