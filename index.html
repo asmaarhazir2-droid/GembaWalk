@@ -2303,8 +2303,8 @@
             const isMachine = selectedWorkstation === 'CRA' || selectedWorkstation === 'WPA';
             
             if (isMachine) {
-                // Afficher la zone de texte pour le numéro de machine (CRA ou WPA)
-                machineNumberGroup.style.display = 'flex';
+                // CRA/WPA : le numéro de machine n'est pas nécessaire.
+                machineNumberInput.disabled = true;
                 categorySelect.disabled = true;
             } else if (selectedWorkstation !== '') {
                 // Afficher la liste déroulante pour la ligne (autres sections)
@@ -2353,12 +2353,13 @@
                 return;
             }
 
-            // Si CRA ou WPA -> afficher le champ numéro de machine
+            // CRA/WPA n'exigent pas de numéro de machine : la zone suffit.
             if (selectedWorkstation === 'CRA' || selectedWorkstation === 'WPA') {
-                machineNumberGroup.style.display = 'flex';
-                machineNumberInput.disabled = false;
+                machineNumberGroup.style.display = 'none';
+                machineNumberInput.disabled = true;
                 categoryGroup.style.display = 'none';
                 categorySelect.disabled = true;
+                renderQuestionsSection('Sécurité');
             } else {
                 // Pour les autres sections -> afficher la liste Ligne
                 machineNumberGroup.style.display = 'none';
@@ -2400,27 +2401,6 @@
                 questionsContainer.classList.remove('active');
             }
         });
-
-        // Event listener pour la zone de texte du numéro de machine
-        function handleMachineInputChange() {
-            const selectedWorkstation = workstationSelect.value;
-            const selectedZone = zoneSelect.value;
-            const machineNumber = machineNumberInput.value.trim();
-            const questionsContainer = document.getElementById('questionsContainer');
-
-            // Cette logique s'applique uniquement aux sections machine (CRA / WPA)
-            if (selectedWorkstation === 'CRA' || selectedWorkstation === 'WPA') {
-                if (selectedZone !== '' && machineNumber !== '') {
-                    // Même logique que les autres sections : commencer à Sécurité
-                    renderQuestionsSection('Sécurité');
-                } else {
-                    questionsContainer.classList.remove('active');
-                }
-            }
-        }
-
-        machineNumberInput.addEventListener('input', handleMachineInputChange);
-        machineNumberInput.addEventListener('change', handleMachineInputChange);
 
         // store responses per section
         const responses = {};
