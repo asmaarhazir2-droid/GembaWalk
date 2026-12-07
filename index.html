@@ -935,6 +935,7 @@
         .pdca-manual-field select,
         .pdca-manual-field textarea {
             width: 100%;
+            box-sizing: border-box;
             min-height: 42px;
             padding: 9px 11px;
             border: 1px solid #cbd5e1;
@@ -990,6 +991,32 @@
             border-radius: 8px;
             object-fit: contain;
             background: #ffffff;
+        }
+        .pdca-flag-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 9px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .pdca-flag-badge.green {
+            background: #e8f5e9;
+            color: #18743a;
+        }
+        .pdca-flag-badge.yellow {
+            background: #fff8e1;
+            color: #9a6b00;
+        }
+        .pdca-flag-badge.red {
+            background: #ffebee;
+            color: #bd2424;
+        }
+        .pdca-flag-badge.neutral {
+            background: #f1f5f9;
+            color: #64748b;
         }
         .pdca-manual-field input:focus,
         .pdca-manual-field select:focus,
@@ -1179,8 +1206,8 @@
             border-color: #2e7d32;
         }
         .pdca-actions {
-            min-width: 145px;
-            white-space: nowrap;
+            min-width: 360px;
+            white-space: normal;
         }
         .pdca-action-btn {
             border: none;
@@ -1198,6 +1225,10 @@
         .pdca-action-btn.delete {
             background-color: #ffebee;
             color: #c62828;
+        }
+        .pdca-action-btn.report {
+            background-color: #fff3e0;
+            color: #a94700;
         }
         .pdca-action-btn:hover {
             filter: brightness(0.95);
@@ -1259,6 +1290,10 @@
         .pdca-table td:nth-child(10),
         .pdca-table th:nth-child(10) {
             min-width: 170px;
+        }
+        .pdca-table td:nth-child(11),
+        .pdca-table th:nth-child(11) {
+            min-width: 110px;
         }
         .pdca-inline-photo {
             width: 100%;
@@ -2337,11 +2372,7 @@
                                 <label for="pdcaManualDescription">Écart constaté</label>
                                 <textarea id="pdcaManualDescription" name="description" required placeholder="Décrivez l'écart constaté"></textarea>
                             </div>
-                            <div class="pdca-manual-field wide">
-                                <label for="pdcaManualAction">Action corrective</label>
-                                <textarea id="pdcaManualAction" name="action" placeholder="Décrivez l'action à mettre en place"></textarea>
-                            </div>
-                            <div class="pdca-manual-field wide">
+                            <div class="pdca-manual-field">
                                 <label for="pdcaManualPhotoInput">Photo de l'écart (facultatif)</label>
                                 <input id="pdcaManualPhotoInput" type="file" accept="image/*">
                                 <input id="pdcaManualCameraInput" type="file" accept="image/*" capture="environment" hidden>
@@ -2351,6 +2382,25 @@
                                 </div>
                                 <div id="pdcaManualPhotoName" class="pdca-manual-photo-name"></div>
                                 <img id="pdcaManualPhotoPreview" class="pdca-manual-photo-preview" alt="Aperçu de la photo de l'écart">
+                            </div>
+                            <div class="pdca-manual-field wide">
+                                <label for="pdcaManualAction">Action corrective</label>
+                                <textarea id="pdcaManualAction" name="action" placeholder="Décrivez l'action à mettre en place"></textarea>
+                            </div>
+                            <div class="pdca-manual-field">
+                                <label id="pdcaManualFlagLabel">Choisir le drapeau (obligatoire)</label>
+                                <div class="audit-flag-options" role="group" aria-labelledby="pdcaManualFlagLabel" aria-required="true">
+                                    <button type="button" class="audit-flag-option" data-pdca-flag="green" aria-pressed="false">
+                                        <i class="bi bi-flag-fill audit-flag-swatch green" aria-hidden="true"></i> Vert
+                                    </button>
+                                    <button type="button" class="audit-flag-option" data-pdca-flag="yellow" aria-pressed="false">
+                                        <i class="bi bi-flag-fill audit-flag-swatch yellow" aria-hidden="true"></i> Jaune
+                                    </button>
+                                    <button type="button" class="audit-flag-option" data-pdca-flag="red" aria-pressed="false">
+                                        <i class="bi bi-flag-fill audit-flag-swatch red" aria-hidden="true"></i> Rouge
+                                    </button>
+                                </div>
+                                <input id="pdcaManualFlag" name="flag" type="hidden">
                             </div>
                         </div>
                         <button class="pdca-manual-submit" type="submit"><i class="bi bi-plus-lg"></i> Créer le PDCA</button>
@@ -2402,6 +2452,7 @@
                                 <th><i class="bi bi-person"></i> Pilote</th>
                                 <th><i class="bi bi-clock"></i> Deadline</th>
                                 <th><i class="bi bi-check2-circle"></i> Completion</th>
+                                <th><i class="bi bi-flag-fill"></i> Drapeau</th>
                                 <th><i class="bi bi-gear"></i> Gestion</th>
                             </tr>
                         </thead>
@@ -3793,7 +3844,7 @@
         }
 
         function updateFlagOptionSelection() {
-            document.querySelectorAll('.audit-flag-option').forEach(button => {
+            document.querySelectorAll('#averageScoreCard .audit-flag-option').forEach(button => {
                 button.setAttribute('aria-pressed', button.dataset.flag === selectedFlagOverride ? 'true' : 'false');
             });
         }
@@ -3923,7 +3974,7 @@
         }
 
         function initDashboard() {
-            document.querySelectorAll('.audit-flag-option').forEach(button => {
+            document.querySelectorAll('#averageScoreCard .audit-flag-option').forEach(button => {
                 button.onclick = function() {
                     selectedFlagOverride = this.dataset.flag;
                     updateFlagOptionSelection();
@@ -4091,6 +4142,13 @@
             messageElement.className = `pdca-manual-message${type ? ` ${type}` : ''}`;
         }
 
+        function clearManualPDCAFlag() {
+            document.getElementById('pdcaManualFlag').value = '';
+            document.querySelectorAll('[data-pdca-flag]').forEach(button => {
+                button.setAttribute('aria-pressed', 'false');
+            });
+        }
+
         function clearManualPDCAPhoto() {
             const form = document.getElementById('pdcaManualForm');
             form.dataset.photoData = '';
@@ -4155,9 +4213,10 @@
             const workstationValue = document.getElementById('pdcaManualSection').value;
             const categoryValue = document.getElementById('pdcaManualCategory').value;
             const descriptionValue = document.getElementById('pdcaManualDescription').value.trim();
+            const flagValue = document.getElementById('pdcaManualFlag').value;
             const entryDate = new Date(`${dateValue}T12:00:00`);
-            if (!dateValue || isNaN(entryDate.getTime()) || !workstationValue || !categoryValue || !descriptionValue) {
-                setPDCAFormMessage('Renseignez la date, la section, la catégorie et la description de l’écart.', 'error');
+            if (!dateValue || isNaN(entryDate.getTime()) || !workstationValue || !categoryValue || !descriptionValue || !['green', 'yellow', 'red'].includes(flagValue)) {
+                setPDCAFormMessage('Renseignez la date, la section, la catégorie, l’écart et choisissez un drapeau.', 'error');
                 return;
             }
 
@@ -4174,6 +4233,7 @@
                     action: document.getElementById('pdcaManualAction').value.trim(),
                     pilote: document.getElementById('pdcaManualPilot').value.trim(),
                     deadline: document.getElementById('pdcaManualDeadline').value,
+                    flag: flagValue,
                     photoName: form.dataset.photoName || '',
                     photoData: form.dataset.photoData || '',
                     createdAt: new Date().toISOString()
@@ -4187,6 +4247,7 @@
 
                 form.reset();
                 clearManualPDCAPhoto();
+                clearManualPDCAFlag();
                 document.getElementById('pdcaManualDate').value = toDateKey(new Date());
                 const loaded = await initPDCA();
                 if (!loaded) {
@@ -4262,6 +4323,7 @@
                             action: details.action || '',
                             pilote: details.pilote || '',
                             deadline: details.deadline || '',
+                            flag: details.pdcaFlag || '',
                             photoName: details.photoName || '',
                             photoData: details.photoData || '',
                             completionKey: completionKey
@@ -4300,6 +4362,7 @@
                         action: entry.action || '',
                         pilote: entry.pilote || '',
                         deadline: entry.deadline || '',
+                        flag: entry.flag || '',
                         photoName: entry.photoName || '',
                         photoData: entry.photoData || '',
                         completionKey: `manual-${doc.id}`
@@ -4460,7 +4523,7 @@
                 htmlContent += `
             <tr>
                 <td>${escapeHtml(row.date || '-')}</td>
-                <td>${escapeHtml(row.section || '-')}</td>
+                <td>${escapeHtml(getPDCASectionLabel(row.section))}</td>
                 <td>${escapeHtml(row.line || '-')}</td>
                 <td>${escapeHtml(row.category || '-')}</td>
                 <td>${escapeHtml(row.answer || 'NOK')}</td>
@@ -4680,13 +4743,17 @@
                     ? `<div class="pdca-edit-cell"><i class="bi bi-pencil-fill pdca-edit-icon"></i><input class="pdca-inline-input" data-field="deadline" type="date" value="${escapeHtml(row.deadline || '')}"></div>`
                     : `${escapeHtml(row.deadline || '-')}`;
 
+                const flagCell = isEditing && row.manualEntryId
+                    ? `<select class="pdca-inline-input" data-field="flag"><option value="">-- Choisir --</option><option value="green">Vert</option><option value="yellow">Jaune</option><option value="red">Rouge</option></select>`
+                    : renderPDCAFlagBadge(row.flag);
+
                 const managementCell = isEditing
                     ? `<button class="pdca-action-btn save" onclick="savePDCAEntry('${row.id}')"><i class="bi bi-check2-circle"></i> Enregistrer</button><button class="pdca-action-btn cancel" onclick="cancelEditPDCAEntry()"><i class="bi bi-x-circle"></i> Annuler</button>`
-                    : `<button class="pdca-action-btn edit" onclick="startEditPDCAEntry('${row.id}')"><i class="bi bi-pencil-square"></i> Modifier</button><button class="pdca-action-btn delete" onclick="deletePDCAEntry('${row.id}')"><i class="bi bi-trash3"></i> Supprimer</button>`;
+                    : `<button class="pdca-action-btn report" onclick="generatePDCAReport('${row.id}')"><i class="bi bi-file-earmark-text"></i> Générer le rapport</button><button class="pdca-action-btn edit" onclick="startEditPDCAEntry('${row.id}')"><i class="bi bi-pencil-square"></i> Modifier</button><button class="pdca-action-btn delete" onclick="deletePDCAEntry('${row.id}')"><i class="bi bi-trash3"></i> Supprimer</button>`;
 
                 tr.innerHTML = `
                     <td>${escapeHtml(row.date || '-')}</td>
-                    <td>${escapeHtml(row.section || '-')}</td>
+                    <td>${escapeHtml(getPDCASectionLabel(row.section))}</td>
                     <td>${escapeHtml(row.line || '-')}</td>
                     <td>${escapeHtml(row.category || '-')}</td>
                     <td>${answerCell}</td>
@@ -4702,6 +4769,7 @@
                             <option value="completed" ${completionStatus === 'completed' ? 'selected' : ''}>completed</option>
                         </select>
                     </td>
+                    <td>${flagCell}</td>
                     <td class="pdca-actions">
                         ${managementCell}
                     </td>
@@ -4711,6 +4779,8 @@
                     tr.dataset.photoName = row.photoName || '';
                     const answerInput = tr.querySelector('[data-field="answer"]');
                     if (answerInput) answerInput.value = row.answer || 'NOK';
+                    const flagInput = tr.querySelector('[data-field="flag"]');
+                    if (flagInput) flagInput.value = row.flag || '';
                     tr.querySelector('[data-field="photo"]').addEventListener('change', async function() {
                         const file = this.files && this.files[0];
                         if (!file) return;
@@ -4775,6 +4845,142 @@
                 .replace(/'/g, '&#39;');
         }
 
+        function getPDCAFlagMetadata(flag) {
+            const flags = {
+                green: { label: 'Vert', className: 'green' },
+                yellow: { label: 'Jaune', className: 'yellow' },
+                red: { label: 'Rouge', className: 'red' }
+            };
+            return flags[flag] || { label: 'Non défini', className: 'neutral' };
+        }
+
+        function getPDCASectionLabel(section) {
+            const labels = {
+                X1310_PDB: 'X1310 PDB',
+                X1310_BODY: 'X1310 BODY',
+                X1310_EGR: 'X1310 EGR',
+                Smalls_NISSAN: 'Smalls/NISSAN'
+            };
+            const value = String(section || '');
+            return labels[value] || value.replace(/_/g, ' ') || '-';
+        }
+
+        function renderPDCAFlagBadge(flag) {
+            const metadata = getPDCAFlagMetadata(flag);
+            if (!flag) return '<span class="pdca-flag-badge neutral">—</span>';
+            return `<span class="pdca-flag-badge ${metadata.className}"><i class="bi bi-flag-fill" aria-hidden="true"></i> ${metadata.label}</span>`;
+        }
+
+        function generatePDCAReport(rowId) {
+            const row = pdcaRowLookup[rowId];
+            if (!row) {
+                alert('Ligne PDCA introuvable.');
+                return;
+            }
+
+            const flag = getPDCAFlagMetadata(row.flag);
+            const sectionLabel = getPDCASectionLabel(row.section);
+            const safePhotoData = /^data:image\/(?:png|jpe?g|gif|webp);base64,/i.test(row.photoData || '')
+                ? row.photoData
+                : '';
+            const photoMarkup = safePhotoData
+                ? `<img src="${escapeHtml(safePhotoData)}" alt="Photo de l'écart constaté">`
+                : '<p class="no-photo">Aucune photo jointe</p>';
+            const completion = getPDCACompletionValue(row.completionKey) === 'completed' ? 'Terminé' : 'En cours';
+            const reportTitle = `Rapport PDCA - ${sectionLabel}`;
+            const htmlContent = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${escapeHtml(reportTitle)}</title>
+    <style>
+        @page { size: A4; margin: 12mm; }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #eef2f7; color: #18324f; font: 14px/1.5 Arial, sans-serif; }
+        .report-actions { display: flex; justify-content: center; gap: 10px; padding: 18px; }
+        .report-actions button { padding: 10px 16px; border: 0; border-radius: 7px; background: #002857; color: #fff; font-weight: 700; cursor: pointer; }
+        .report-sheet { width: 210mm; min-height: 270mm; max-width: calc(100% - 32px); margin: 0 auto 24px; padding: 14mm; border: 1px solid #dce4ed; border-radius: 12px; background: #fff; box-shadow: 0 8px 26px rgba(0,40,87,.12); }
+        .report-header { padding-bottom: 16px; border-bottom: 3px solid #ff7514; }
+        .eyebrow { margin: 0 0 6px; color: #64748b; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+        .report-header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+        h1 { margin: 0; color: #002857; font-size: 26px; }
+        .report-date { margin: 5px 0 0; color: #64748b; }
+        .flag { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; font-weight: 700; white-space: nowrap; }
+        .flag::before { width: 11px; height: 11px; border-radius: 50%; background: currentColor; content: ''; }
+        .flag.green { background: #e8f5e9; color: #18743a; }
+        .flag.yellow { background: #fff8e1; color: #9a6b00; }
+        .flag.red { background: #ffebee; color: #bd2424; }
+        .flag.neutral { background: #f1f5f9; color: #64748b; }
+        .report-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 16px 0 22px; }
+        .meta-item, .report-field { padding: 11px 13px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; }
+        .meta-label { display: block; margin-bottom: 3px; color: #64748b; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+        h2 { margin: 0 0 10px; color: #002857; font-size: 18px; }
+        h3 { margin: 0 0 7px; color: #334155; font-size: 13px; }
+        .pdca-content { display: grid; gap: 12px; }
+        .finding-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(55mm, .75fr); gap: 12px; align-items: stretch; }
+        .report-field p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .report-photo { display: flex; min-height: 38mm; align-items: center; justify-content: center; padding: 8px; }
+        .report-photo img { display: block; max-width: 100%; max-height: 76mm; object-fit: contain; }
+        .no-photo { color: #94a3b8; font-style: italic; text-align: center; }
+        .report-footer { margin-top: 20px; padding-top: 10px; border-top: 1px solid #e2e8f0; color: #64748b; font-size: 11px; text-align: right; }
+        @media print {
+            body { background: #fff; }
+            .report-actions { display: none; }
+            .report-sheet { width: auto; min-height: 0; max-width: none; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+            .meta-item, .report-field { break-inside: avoid; }
+        }
+        @media (max-width: 600px) {
+            .report-header-row { flex-direction: column; }
+            .finding-layout { grid-template-columns: 1fr; }
+            .report-meta { grid-template-columns: 1fr 1fr; }
+            .report-sheet { padding: 18px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="report-actions"><button type="button" onclick="window.print()">Imprimer / Enregistrer en PDF</button><button type="button" onclick="window.close()">Fermer</button></div>
+    <main class="report-sheet">
+        <header class="report-header">
+            <p class="eyebrow">Gemba Walk · Fiche PDCA</p>
+            <div class="report-header-row">
+                <div><h1>${escapeHtml(sectionLabel)}</h1><p class="report-date">${escapeHtml(row.dateOnly || row.date || '-')}</p></div>
+                <span class="flag ${flag.className}">Drapeau ${escapeHtml(flag.label)}</span>
+            </div>
+        </header>
+        <section class="report-meta" aria-label="Informations du PDCA">
+            <div class="meta-item"><span class="meta-label">Catégorie</span>${escapeHtml(row.category || '-')}</div>
+            <div class="meta-item"><span class="meta-label">Ligne / machine</span>${escapeHtml(row.line || '-')}</div>
+            <div class="meta-item"><span class="meta-label">Pilote</span>${escapeHtml(row.pilote || '-')}</div>
+            <div class="meta-item"><span class="meta-label">Échéance</span>${escapeHtml(row.deadline || '-')}</div>
+        </section>
+        <section class="pdca-content">
+            <h2>Plan d'action PDCA</h2>
+            <div class="finding-layout">
+                <div class="report-field"><h3>Écart constaté</h3><p>${escapeHtml(row.description || '-')}</p></div>
+                <div class="report-field report-photo">${photoMarkup}</div>
+            </div>
+            <div class="report-field"><h3>Action corrective</h3><p>${escapeHtml(row.action || '-')}</p></div>
+            <div class="meta-item"><span class="meta-label">Avancement</span>${escapeHtml(completion)}</div>
+        </section>
+        <footer class="report-footer">Rapport généré le ${escapeHtml(new Date().toLocaleString('fr-FR'))}</footer>
+    </main>
+</body>
+</html>`;
+
+            const safeSection = sectionLabel.replace(/[\\/:*?"<>|]/g, '-');
+            const safeDate = String(row.dateOnly || row.date || 'date').replace(/[\\/:*?"<>|]/g, '-');
+            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Rapport_PDCA_${safeSection}_${safeDate}.html`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
         function startEditPDCAEntry(rowId) {
             pdcaEditingRowId = rowId;
             renderPDCAFilteredRows();
@@ -4803,10 +5009,16 @@
             const newPilote = (rowElement.querySelector('[data-field="pilote"]') || {}).value || '';
             const newDeadline = (rowElement.querySelector('[data-field="deadline"]') || {}).value || '';
             const newAnswer = (rowElement.querySelector('[data-field="answer"]') || {}).value || 'NOK';
+            const flagInput = rowElement.querySelector('[data-field="flag"]');
+            const newFlag = flagInput ? flagInput.value : row.flag || '';
 
             if (row.manualEntryId) {
                 if (!newDescription.trim()) {
                     alert('La description de l’écart est obligatoire.');
+                    return;
+                }
+                if (!['green', 'yellow', 'red'].includes(newFlag)) {
+                    alert('Choisissez un drapeau pour ce PDCA.');
                     return;
                 }
                 try {
@@ -4815,6 +5027,7 @@
                         action: newAction,
                         pilote: newPilote,
                         deadline: newDeadline,
+                        flag: newFlag,
                         photoName: String(rowElement.dataset.photoName || ''),
                         photoData: String(rowElement.dataset.photoData || ''),
                         updatedAt: new Date().toISOString()
@@ -4941,6 +5154,14 @@
         document.getElementById('pdcaManualCameraButton').addEventListener('click', function() {
             document.getElementById('pdcaManualCameraInput').click();
         });
+        document.querySelectorAll('[data-pdca-flag]').forEach(button => {
+            button.addEventListener('click', function() {
+                document.getElementById('pdcaManualFlag').value = this.dataset.pdcaFlag;
+                document.querySelectorAll('[data-pdca-flag]').forEach(flagButton => {
+                    flagButton.setAttribute('aria-pressed', flagButton === this ? 'true' : 'false');
+                });
+            });
+        });
         document.getElementById('pdcaManualPhotoRemove').addEventListener('click', function() {
             clearManualPDCAPhoto();
             setPDCAFormMessage('');
@@ -4964,6 +5185,7 @@
         window.savePDCAEntry = savePDCAEntry;
         window.cancelEditPDCAEntry = cancelEditPDCAEntry;
         window.deletePDCAEntry = deletePDCAEntry;
+        window.generatePDCAReport = generatePDCAReport;
 
         function loadDateHistory() {
             const typeSelect = document.getElementById('periodTypeSelect');
