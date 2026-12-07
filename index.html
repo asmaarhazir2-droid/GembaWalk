@@ -929,6 +929,50 @@
             min-height: 88px;
             resize: vertical;
         }
+        .pdca-manual-photo-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .pdca-manual-photo-button,
+        .pdca-manual-photo-remove {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 38px;
+            padding: 8px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            background: #ffffff;
+            color: #002857;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .pdca-manual-photo-button:hover {
+            border-color: #ff7514;
+            color: #c45100;
+        }
+        .pdca-manual-photo-remove {
+            border-color: #f0caca;
+            color: #bd2424;
+        }
+        .pdca-manual-photo-name {
+            color: #64748b;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+        .pdca-manual-photo-preview {
+            display: none;
+            max-width: min(100%, 260px);
+            max-height: 190px;
+            border: 1px solid #dce4ed;
+            border-radius: 8px;
+            object-fit: contain;
+            background: #ffffff;
+        }
         .pdca-manual-field input:focus,
         .pdca-manual-field select:focus,
         .pdca-manual-field textarea:focus {
@@ -2271,6 +2315,17 @@
                             <div class="pdca-manual-field wide">
                                 <label for="pdcaManualAction">Action corrective</label>
                                 <textarea id="pdcaManualAction" name="action" placeholder="Décrivez l'action à mettre en place"></textarea>
+                            </div>
+                            <div class="pdca-manual-field wide">
+                                <label for="pdcaManualPhotoInput">Photo de l'écart (facultatif)</label>
+                                <input id="pdcaManualPhotoInput" type="file" accept="image/*">
+                                <input id="pdcaManualCameraInput" type="file" accept="image/*" capture="environment" hidden>
+                                <div class="pdca-manual-photo-actions">
+                                    <button class="pdca-manual-photo-button" id="pdcaManualCameraButton" type="button"><i class="bi bi-camera-fill"></i> Prendre une photo</button>
+                                    <button class="pdca-manual-photo-remove" id="pdcaManualPhotoRemove" type="button" hidden><i class="bi bi-trash3"></i> Retirer la photo</button>
+                                </div>
+                                <div id="pdcaManualPhotoName" class="pdca-manual-photo-name"></div>
+                                <img id="pdcaManualPhotoPreview" class="pdca-manual-photo-preview" alt="Aperçu de la photo de l'écart">
                             </div>
                         </div>
                         <button class="pdca-manual-submit" type="submit"><i class="bi bi-plus-lg"></i> Créer le PDCA</button>
@@ -4011,9 +4066,66 @@
             messageElement.className = `pdca-manual-message${type ? ` ${type}` : ''}`;
         }
 
+        function clearManualPDCAPhoto() {
+            const form = document.getElementById('pdcaManualForm');
+            form.dataset.photoData = '';
+            form.dataset.photoName = '';
+            document.getElementById('pdcaManualPhotoInput').value = '';
+            document.getElementById('pdcaManualCameraInput').value = '';
+            document.getElementById('pdcaManualPhotoName').textContent = '';
+            const preview = document.getElementById('pdcaManualPhotoPreview');
+            preview.removeAttribute('src');
+            preview.style.display = 'none';
+            document.getElementById('pdcaManualPhotoRemove').hidden = true;
+        }
+
+        async function handleManualPDCAPhotoSelection(event) {
+            const fileInput = event.currentTarget;
+            const file = fileInput.files && fileInput.files[0];
+            if (!file) return;
+            if (!file.type || !file.type.startsWith('image/')) {
+                setPDCAFormMessage('Choisissez un fichier image valide.', 'error');
+                fileInput.value = '';
+                return;
+            }
+
+            const form = document.getElementById('pdcaManualForm');
+            const inputs = [
+                document.getElementById('pdcaManualPhotoInput'),
+                document.getElementById('pdcaManualCameraInput'),
+                document.getElementById('pdcaManualCameraButton')
+            ];
+            form.dataset.photoProcessing = 'true';
+            inputs.forEach(input => { input.disabled = true; });
+            setPDCAFormMessage('Traitement de la photo…');
+            try {
+                const compressedData = await compressImageFile(file);
+                form.dataset.photoData = String(compressedData || '');
+                form.dataset.photoName = file.name;
+                document.getElementById('pdcaManualPhotoName').textContent = file.name;
+                const preview = document.getElementById('pdcaManualPhotoPreview');
+                preview.src = form.dataset.photoData;
+                preview.style.display = 'block';
+                document.getElementById('pdcaManualPhotoRemove').hidden = false;
+                setPDCAFormMessage('');
+            } catch (err) {
+                console.error('Erreur compression photo PDCA manuel:', err);
+                setPDCAFormMessage('Impossible de traiter cette photo. Choisissez une autre image.', 'error');
+                clearManualPDCAPhoto();
+            } finally {
+                form.dataset.photoProcessing = 'false';
+                inputs.forEach(input => { input.disabled = false; });
+                fileInput.value = '';
+            }
+        }
+
         async function createManualPDCAEntry(event) {
             event.preventDefault();
             const form = event.currentTarget;
+            if (form.dataset.photoProcessing === 'true') {
+                setPDCAFormMessage('Attendez la fin du traitement de la photo.', 'error');
+                return;
+            }
             const dateValue = document.getElementById('pdcaManualDate').value;
             const workstationValue = document.getElementById('pdcaManualSection').value;
             const categoryValue = document.getElementById('pdcaManualCategory').value;
@@ -4028,7 +4140,7 @@
             submitButton.disabled = true;
             setPDCAFormMessage('Enregistrement du PDCA…');
             try {
-                await db.collection('pdca_manual_entries').add({
+                const payload = {
                     timestamp: entryDate.toISOString(),
                     workstation: workstationValue,
                     line: document.getElementById('pdcaManualLine').value.trim(),
@@ -4037,12 +4149,19 @@
                     action: document.getElementById('pdcaManualAction').value.trim(),
                     pilote: document.getElementById('pdcaManualPilot').value.trim(),
                     deadline: document.getElementById('pdcaManualDeadline').value,
-                    photoName: '',
-                    photoData: '',
+                    photoName: form.dataset.photoName || '',
+                    photoData: form.dataset.photoData || '',
                     createdAt: new Date().toISOString()
-                });
+                };
+                if (estimatePayloadBytes(payload) > 900 * 1024) {
+                    setPDCAFormMessage('La photo est trop volumineuse. Choisissez une image plus petite.', 'error');
+                    return;
+                }
+
+                await db.collection('pdca_manual_entries').add(payload);
 
                 form.reset();
+                clearManualPDCAPhoto();
                 document.getElementById('pdcaManualDate').value = toDateKey(new Date());
                 const loaded = await initPDCA();
                 if (!loaded) {
@@ -4792,6 +4911,15 @@
         setupPDCAFilters();
         document.getElementById('pdcaManualDate').value = toDateKey(new Date());
         document.getElementById('pdcaManualForm').addEventListener('submit', createManualPDCAEntry);
+        document.getElementById('pdcaManualPhotoInput').addEventListener('change', handleManualPDCAPhotoSelection);
+        document.getElementById('pdcaManualCameraInput').addEventListener('change', handleManualPDCAPhotoSelection);
+        document.getElementById('pdcaManualCameraButton').addEventListener('click', function() {
+            document.getElementById('pdcaManualCameraInput').click();
+        });
+        document.getElementById('pdcaManualPhotoRemove').addEventListener('click', function() {
+            clearManualPDCAPhoto();
+            setPDCAFormMessage('');
+        });
         const exportBtn = document.getElementById('pdcaExportButton');
         const exportExcelBtn = document.getElementById('pdcaExportExcelButton');
         console.log('[INIT] Export button found:', !!exportBtn);
