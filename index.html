@@ -28,30 +28,32 @@
         }
         .category-summary-bar {
             display: grid;
-            grid-template-columns: repeat(4, minmax(130px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
             gap: 10px;
-            flex: 1;
-            min-width: 260px;
+            width: 100%;
+            min-width: 0;
+            margin-bottom: 18px;
         }
         .category-chip {
             background-color: #ffffff;
             color: #002857;
-            border: 2px solid #FF7514;
-            border-radius: 6px;
+            border: 1px solid #dce4ed;
+            border-radius: 8px;
             padding: 8px 12px 8px 20px;
             font-family: Arial, sans-serif;
             font-size: 13px;
             font-weight: 700;
             pointer-events: none;
             user-select: none;
-            white-space: nowrap;
+            white-space: normal;
+            overflow-wrap: anywhere;
             text-align: center;
             position: relative;
         }
         .category-chip::before {
             content: '';
             position: absolute;
-            left: 3px;
+            left: 7px;
             top: 50%;
             transform: translateY(-50%);
             width: 5px;
@@ -635,9 +637,10 @@
         }
         .date-filter-wrapper {
             background-color: #ffffff;
-            border-radius: 8px;
-            padding: 20px;
-            box-shadow: 0 2px 8px rgba(0, 40, 87, 0.1);
+            border: 1px solid #e4eaf2;
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 4px 14px rgba(0, 40, 87, 0.08);
         }
         .date-filter-layout {
             display: flex;
@@ -2199,6 +2202,7 @@
                     <div id="focusAlert" class="focus-alert"></div>
                     <div class="dashboard-container">
                         <div class="date-filter-wrapper">
+                            <div id="categorySummaryBar" class="category-summary-bar"></div>
                             <div class="date-filter-layout">
                                 <div class="date-filter-picker">
                                     <label for="periodTypeSelect"><i class="bi bi-calendar-event"></i> Période de l'audit</label>
@@ -2212,7 +2216,6 @@
                                     <label for="periodDateInput">Date de référence</label>
                                     <input id="periodDateInput" type="date">
                                 </div>
-                                <div id="categorySummaryBar" class="category-summary-bar"></div>
                             </div>
                             <div id="focusSloganBanner" class="focus-slogan-banner"></div>
                         </div>
