@@ -32,7 +32,6 @@
             gap: 10px;
             width: 100%;
             min-width: 0;
-            margin-bottom: 18px;
         }
         .category-chip {
             background-color: #ffffff;
@@ -632,7 +631,7 @@
         .dashboard-container {
             display: flex;
             flex-direction: column;
-            gap: 40px;
+            gap: 24px;
             padding: 20px;
         }
         .date-filter-wrapper {
@@ -674,17 +673,33 @@
             background-color: #f5f5f5;
         }
         .audit-overview,
-        .discrepancy-overview {
+        .discrepancy-overview,
+        .category-results-overview {
             background-color: #ffffff;
             border-radius: 8px;
             padding: 24px;
             box-shadow: 0 2px 8px rgba(0, 40, 87, 0.1);
         }
         .audit-overview h2,
-        .discrepancy-overview h2 {
+        .discrepancy-overview h2,
+        .category-results-overview h2 {
             color: #002857;
             margin: 0 0 18px;
             font-size: 22px;
+        }
+        .category-results-overview h2 {
+            font-size: 18px;
+            margin-bottom: 14px;
+        }
+        .dashboard-focus-notes {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        .dashboard-focus-notes .focus-alert,
+        .dashboard-focus-notes .focus-slogan-banner {
+            margin: 0 auto;
         }
         .audit-overview {
             border-left: 6px solid #aeb8c4;
@@ -1890,11 +1905,13 @@
                 height: 14px;
             }
             .audit-overview,
-            .discrepancy-overview {
+            .discrepancy-overview,
+            .category-results-overview {
                 padding: 16px;
             }
             .audit-overview h2,
-            .discrepancy-overview h2 {
+            .discrepancy-overview h2,
+            .category-results-overview h2 {
                 font-size: 18px;
             }
             .pdca-container {
@@ -2199,10 +2216,8 @@
 
                 <div id="dashboard-section" class="content-section">
                     <h2 id="dashboardResultsTitle" style="color: #002857; margin: 0 0 20px;"><i class="bi bi-graph-up"></i> Résultats de Gemba d'aujourd'hui</h2>
-                    <div id="focusAlert" class="focus-alert"></div>
                     <div class="dashboard-container">
                         <div class="date-filter-wrapper">
-                            <div id="categorySummaryBar" class="category-summary-bar"></div>
                             <div class="date-filter-layout">
                                 <div class="date-filter-picker">
                                     <label for="periodTypeSelect"><i class="bi bi-calendar-event"></i> Période de l'audit</label>
@@ -2217,7 +2232,6 @@
                                     <input id="periodDateInput" type="date">
                                 </div>
                             </div>
-                            <div id="focusSloganBanner" class="focus-slogan-banner"></div>
                         </div>
                         <div class="audit-overview" id="averageScoreCard" data-status="neutral" aria-live="polite">
                             <div class="audit-overview-heading">
@@ -2252,6 +2266,14 @@
                                     <div><strong id="averageAuditCount">0</strong> audit(s) réalisé(s)</div>
                                 </div>
                             </div>
+                        </div>
+                        <section class="category-results-overview" aria-labelledby="categoryResultsTitle">
+                            <h2 id="categoryResultsTitle"><i class="bi bi-grid"></i> Résultats par section</h2>
+                            <div id="categorySummaryBar" class="category-summary-bar"></div>
+                        </section>
+                        <div class="dashboard-focus-notes">
+                            <div id="focusAlert" class="focus-alert"></div>
+                            <div id="focusSloganBanner" class="focus-slogan-banner"></div>
                         </div>
                         <div class="discrepancy-overview">
                             <h2><i class="bi bi-exclamation-triangle"></i> Écarts relevés</h2>
