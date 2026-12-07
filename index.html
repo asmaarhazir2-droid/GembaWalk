@@ -683,17 +683,86 @@
             margin: 0 0 18px;
             font-size: 22px;
         }
+        .audit-overview {
+            border-left: 6px solid #aeb8c4;
+            transition: background-color 0.25s ease, border-color 0.25s ease;
+        }
+        .audit-overview[data-status="green"] {
+            --audit-status-color: #18743a;
+            border-left-color: #18743a;
+            background: linear-gradient(110deg, #effaf2, #ffffff 68%);
+        }
+        .audit-overview[data-status="yellow"] {
+            --audit-status-color: #a56a00;
+            border-left-color: #e3a817;
+            background: linear-gradient(110deg, #fff8e6, #ffffff 68%);
+        }
+        .audit-overview[data-status="red"] {
+            --audit-status-color: #bd2424;
+            border-left-color: #bd2424;
+            background: linear-gradient(110deg, #fff1f1, #ffffff 68%);
+        }
+        .audit-overview[data-status="neutral"] {
+            --audit-status-color: #526174;
+        }
+        .audit-overview-heading {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px 24px;
+        }
+        .audit-overview-heading h2 {
+            margin-bottom: 18px;
+        }
+        .audit-flag-picker {
+            display: grid;
+            gap: 6px;
+            min-width: 190px;
+        }
+        .audit-flag-picker label {
+            color: #526174;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        #averageFlagSelect {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1px solid #c8d1dc;
+            border-radius: 6px;
+            background: #ffffff;
+            color: #002857;
+            font-size: 14px;
+        }
+        .audit-flag-picker small {
+            color: #64748b;
+            font-size: 11px;
+        }
         .audit-score {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 20px;
+            gap: 12px 20px;
+        }
+        .audit-flag-icon {
+            color: var(--audit-status-color, #526174);
+            font-size: 30px;
+        }
+        .audit-score-main {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
         }
         .audit-score-value {
-            color: #002857;
+            color: var(--audit-status-color, #002857);
             font-size: clamp(42px, 7vw, 72px);
             font-weight: 800;
             line-height: 1;
+        }
+        .audit-flag-status {
+            color: var(--audit-status-color, #526174);
+            font-size: 14px;
+            font-weight: 700;
         }
         .audit-score-details {
             color: #526174;
@@ -738,36 +807,6 @@
             color: #526174;
             background: #f5f7fa;
             border-radius: 6px;
-        }
-        .chart-wrapper {
-            background-color: #ffffff;
-            border-radius: 8px;
-            padding: 20px;
-            box-shadow: 0 2px 8px rgba(0, 40, 87, 0.1);
-        }
-        .chart-wrapper h2 {
-            color: #002857;
-            margin-top: 0;
-            margin-bottom: 20px;
-            font-size: 22px;
-        }
-        #chartParLigne {
-            max-width: 100%;
-            max-height: 400px;
-            display: none;
-        }
-        #auditCategorySelect {
-            width: 100%;
-            max-width: 250px;
-            padding: 10px;
-            border: 2px solid #FF7514;
-            border-radius: 5px;
-            font-size: 14px;
-            background-color: #ffffff;
-            color: #002857;
-        }
-        #auditCategorySelect:hover {
-            background-color: #f5f5f5;
         }
         .pdca-container {
             background-color: #ffffff;
@@ -1652,16 +1691,6 @@
                 width: 4px;
                 height: 14px;
             }
-            .chart-wrapper {
-                padding: 12px;
-            }
-            .chart-wrapper h2 {
-                font-size: 16px;
-                margin-bottom: 15px;
-            }
-            #chartByLine {
-                max-height: 300px;
-            }
             .audit-overview,
             .discrepancy-overview {
                 padding: 16px;
@@ -1669,9 +1698,6 @@
             .audit-overview h2,
             .discrepancy-overview h2 {
                 font-size: 18px;
-            }
-            #auditCategorySelect {
-                max-width: 100%;
             }
             .pdca-container {
                 padding: 12px;
@@ -1825,7 +1851,6 @@
             }
         }
     </style>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -1986,10 +2011,26 @@
                             </div>
                             <div id="focusSloganBanner" class="focus-slogan-banner"></div>
                         </div>
-                        <div class="audit-overview" aria-live="polite">
-                            <h2><i class="bi bi-graph-up"></i> Résultat moyen des audits</h2>
+                        <div class="audit-overview" id="averageScoreCard" data-status="neutral" aria-live="polite">
+                            <div class="audit-overview-heading">
+                                <h2><i class="bi bi-graph-up"></i> Résultat moyen des audits</h2>
+                                <div class="audit-flag-picker">
+                                    <label for="averageFlagSelect"><i class="bi bi-flag-fill"></i> Drapeau</label>
+                                    <select id="averageFlagSelect">
+                                        <option value="auto">Automatique (selon le résultat)</option>
+                                        <option value="green">Vert</option>
+                                        <option value="yellow">Jaune</option>
+                                        <option value="red">Rouge</option>
+                                    </select>
+                                    <small>Auto : vert ≥ 80 %, jaune ≥ 50 %, rouge &lt; 50 %</small>
+                                </div>
+                            </div>
                             <div class="audit-score">
-                                <div class="audit-score-value" id="averageScoreValue">—</div>
+                                <i class="bi bi-flag-fill audit-flag-icon" id="averageFlagIcon" aria-hidden="true"></i>
+                                <div class="audit-score-main">
+                                    <div class="audit-score-value" id="averageScoreValue">—</div>
+                                    <div class="audit-flag-status" id="averageFlagStatus">Aucun résultat</div>
+                                </div>
                                 <div class="audit-score-details">
                                     <div id="averageScoreTotals">Aucun audit sur cette période</div>
                                     <div><strong id="averageAuditCount">0</strong> audit(s) réalisé(s)</div>
@@ -1999,18 +2040,6 @@
                         <div class="discrepancy-overview">
                             <h2><i class="bi bi-exclamation-triangle"></i> Écarts relevés</h2>
                             <div id="dashboardDiscrepancies" class="discrepancy-list" aria-live="polite"></div>
-                        </div>
-                        <div class="chart-wrapper">
-                            <h2><i class="bi bi-pie-chart"></i> Résultats par Section (Catégorie)</h2>
-                            <div style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
-                                <div>
-                                    <label style="display: block; margin-bottom: 8px; color: #002857; font-weight: bold; font-size: 14px;"><i class="bi bi-tags"></i> Catégorie d'Audit :</label>
-                                    <select id="auditCategorySelect">
-                                        <option value="">-- Sélectionner une catégorie --</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <canvas id="chartByLine"></canvas>
                         </div>
                     </div>
                 </div>
@@ -2593,7 +2622,7 @@
                     { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: 'power3.out' }
                 );
                 // Animer les enfants directs en cascade
-                const children = targetSection.querySelectorAll('.chart-wrapper, .dropdowns-container, .questions-container, .pdca-container, .dashboard-container, .date-filter-wrapper');
+                const children = targetSection.querySelectorAll('.dropdowns-container, .questions-container, .pdca-container, .dashboard-container, .date-filter-wrapper');
                 if (children.length > 0) {
                     sectionTl.fromTo(children,
                         { opacity: 0, y: 20 },
@@ -2629,11 +2658,6 @@
                 snap.docs.forEach(doc => batch.delete(doc.ref));
                 await batch.commit();
                 cachedResults = [];
-
-            if (charts.chartByLine) {
-                charts.chartByLine.destroy();
-                charts.chartByLine = null;
-            }
 
             initDashboard();
             initPDCA();
@@ -3363,10 +3387,10 @@
         }
 
         // ===== DASHBOARD FUNCTIONS =====
-        let charts = {};
         let selectedPeriodType = 'day';
         let selectedPeriodValue = toDateKey(new Date());
         let selectedDate = new Date().toLocaleDateString('fr-FR');
+        let selectedFlagOverride = 'auto';
         let dateFilterInitialized = false;
         let pdcaRows = [];
         let pdcaCompletionStatus = {};
@@ -3444,6 +3468,17 @@
                 ? 'Aucun audit sur cette période'
                 : `${totalOK} réponse(s) OK sur ${totalQuestions}`;
             document.getElementById('averageAuditCount').textContent = periodAudits.length;
+
+            const automaticStatus = score === null
+                ? 'neutral'
+                : score >= 80 ? 'green' : score >= 50 ? 'yellow' : 'red';
+            const status = selectedFlagOverride === 'auto' ? automaticStatus : selectedFlagOverride;
+            const statusNames = { green: 'Vert', yellow: 'Jaune', red: 'Rouge', neutral: 'Neutre' };
+            const scoreCard = document.getElementById('averageScoreCard');
+            scoreCard.dataset.status = status;
+            document.getElementById('averageFlagStatus').textContent = score === null && status === 'neutral'
+                ? 'Aucun résultat'
+                : `${statusNames[status]} — ${selectedFlagOverride === 'auto' ? 'seuil automatique' : 'choix manuel'}`;
             renderDashboardDiscrepancies(periodAudits);
         }
 
@@ -3572,14 +3607,14 @@
         }
 
         function initDashboard() {
-            loadAuditCategorySelect();
+            const flagSelect = document.getElementById('averageFlagSelect');
+            flagSelect.value = selectedFlagOverride;
+            flagSelect.onchange = function() {
+                selectedFlagOverride = this.value;
+                updateDashboardOverview();
+            };
             loadDateHistory();
 
-            // GSAP animations dashboard
-            gsap.fromTo('.dashboard-container .chart-wrapper',
-                { opacity: 0, y: 30 },
-                { opacity: 1, y: 0, duration: 0.6, stagger: 0.2, delay: 0.15, ease: 'power2.out' }
-            );
             gsap.fromTo('.date-filter-wrapper',
                 { opacity: 0, y: -15 },
                 { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' }
@@ -4439,125 +4474,6 @@
             updateTodayFocusAlert(selectedDate);
             updateDate(selectedDate);
             updateDashboardResultsTitle(selectedDate);
-            updateChartByLineForCategoryAndWorkstation();
-        }
-
-        function loadAuditCategorySelect() {
-            const categorySelect = document.getElementById('auditCategorySelect');
-            const selectedCategory = categorySelect.value;
-            categorySelect.innerHTML = '<option value="">-- Sélectionner une catégorie d\'audit --</option>';
-            
-            sectionOrder.forEach(section => {
-                const option = document.createElement('option');
-                option.value = section;
-                option.textContent = section;
-                categorySelect.appendChild(option);
-            });
-            categorySelect.value = selectedCategory;
-
-            categorySelect.onchange = function() {
-                updateChartByLineForCategoryAndWorkstation();
-            };
-        }
-
-        function updateChartByLineForCategoryAndWorkstation() {
-            const categorySelect = document.getElementById('auditCategorySelect');
-            const category = categorySelect.value;
-
-            if (category) {
-                displayChartByLineForCategoryAndWorkstation(category);
-            } else {
-                if (charts.chartByLine) {
-                    charts.chartByLine.destroy();
-                }
-                document.getElementById('chartByLine').style.display = 'none';
-            }
-        }
-
-        function displayChartByLineForCategoryAndWorkstation(auditCategory) {
-            const categoryIndex = sectionOrder.indexOf(auditCategory);
-            
-            const filteredData = filterAuditsForSelectedPeriod();
-            
-            // Afficher le canvas
-            document.getElementById('chartByLine').style.display = 'block';
-            
-            const sectionStats = {};
-
-            ['CRA', 'WPA', 'X1310_PDB', 'X1310_BODY', 'X1310_EGR', 'ENGINE', 'Smalls_NISSAN'].forEach(ws => {
-                sectionStats[ws] = { ok: 0, total: 0 };
-            });
-
-            filteredData.forEach(audit => {
-                const section = audit.workstation || 'Non spécifiée';
-                if (!sectionStats[section]) {
-                    sectionStats[section] = { ok: 0, total: 0 };
-                }
-
-                if (audit.responses[categoryIndex] && Array.isArray(audit.responses[categoryIndex])) {
-                    const okCount = audit.responses[categoryIndex].filter(r => r === 'OK').length;
-                    sectionStats[section].ok += okCount;
-                    sectionStats[section].total += audit.responses[categoryIndex].length;
-                }
-            });
-
-            const orderedSections = ['CRA', 'WPA', 'X1310_PDB', 'X1310_BODY', 'X1310_EGR', 'ENGINE', 'Smalls_NISSAN'];
-            const labels = [];
-            const percentages = [];
-
-            orderedSections.forEach(label => {
-                labels.push(label);
-                const stats = sectionStats[label] || { ok: 0, total: 0 };
-                const percent = stats.total > 0 ? (stats.ok / stats.total * 100).toFixed(1) : 0;
-                percentages.push(percent);
-            });
-
-            const ctx = document.getElementById('chartByLine').getContext('2d');
-            
-            if (charts.chartByLine) {
-                charts.chartByLine.destroy();
-            }
-
-            charts.chartByLine = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: 'Moyenne ' + auditCategory + ' par section',
-                        data: percentages,
-                        backgroundColor: percentages.map(p => getColorForPercent(p)),
-                        borderColor: '#002857',
-                        borderWidth: 1
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: true,
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            max: 100,
-                            ticks: {
-                                callback: function(value) {
-                                    return value + '%';
-                                }
-                            }
-                        }
-                    },
-                    plugins: {
-                        legend: {
-                            display: true,
-                            labels: {
-                                color: '#002857',
-                                font: {
-                                    size: 14,
-                                    weight: 'bold'
-                                }
-                            }
-                        }
-                    }
-                }
-            });
         }
 
         // ===== ROBOT ANIMATIONS =====
