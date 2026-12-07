@@ -647,7 +647,7 @@
         }
         .date-filter-picker {
             width: 100%;
-            max-width: 260px;
+            max-width: 240px;
         }
         .date-filter-wrapper label {
             color: #002857;
@@ -656,9 +656,9 @@
             display: block;
             margin-bottom: 8px;
         }
-        #dateHistorySelect {
+        #periodTypeSelect,
+        #periodDateInput {
             width: 100%;
-            max-width: 260px;
             padding: 10px;
             border: 2px solid #FF7514;
             border-radius: 5px;
@@ -666,8 +666,78 @@
             background-color: #ffffff;
             color: #002857;
         }
-        #dateHistorySelect:hover {
+        #periodTypeSelect:hover,
+        #periodDateInput:hover {
             background-color: #f5f5f5;
+        }
+        .audit-overview,
+        .discrepancy-overview {
+            background-color: #ffffff;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0, 40, 87, 0.1);
+        }
+        .audit-overview h2,
+        .discrepancy-overview h2 {
+            color: #002857;
+            margin: 0 0 18px;
+            font-size: 22px;
+        }
+        .audit-score {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 20px;
+        }
+        .audit-score-value {
+            color: #002857;
+            font-size: clamp(42px, 7vw, 72px);
+            font-weight: 800;
+            line-height: 1;
+        }
+        .audit-score-details {
+            color: #526174;
+            font-size: 16px;
+        }
+        .audit-score-details strong {
+            color: #002857;
+        }
+        .discrepancy-list {
+            display: grid;
+            gap: 12px;
+        }
+        .discrepancy-card {
+            border-left: 5px solid #c62828;
+            border-radius: 6px;
+            padding: 14px 16px;
+            background: #fff5f5;
+            color: #263648;
+        }
+        .discrepancy-card-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px 16px;
+            margin-bottom: 8px;
+            color: #002857;
+            font-weight: 700;
+        }
+        .discrepancy-question {
+            margin: 0 0 8px;
+            font-weight: 600;
+        }
+        .discrepancy-details {
+            display: grid;
+            gap: 4px;
+            color: #526174;
+            font-size: 14px;
+        }
+        .discrepancy-empty {
+            margin: 0;
+            padding: 16px;
+            color: #526174;
+            background: #f5f7fa;
+            border-radius: 6px;
         }
         .chart-wrapper {
             background-color: #ffffff;
@@ -680,10 +750,6 @@
             margin-top: 0;
             margin-bottom: 20px;
             font-size: 22px;
-        }
-        #chartMoyenne {
-            max-width: 100%;
-            max-height: 400px;
         }
         #chartParLigne {
             max-width: 100%;
@@ -1570,7 +1636,8 @@
             .date-filter-picker {
                 max-width: 100%;
             }
-            #dateHistorySelect {
+            #periodTypeSelect,
+            #periodDateInput {
                 max-width: 100%;
             }
             .category-summary-bar {
@@ -1592,8 +1659,16 @@
                 font-size: 16px;
                 margin-bottom: 15px;
             }
-            #chartMoyenne, #chartByLine {
+            #chartByLine {
                 max-height: 300px;
+            }
+            .audit-overview,
+            .discrepancy-overview {
+                padding: 16px;
+            }
+            .audit-overview h2,
+            .discrepancy-overview h2 {
+                font-size: 18px;
             }
             #auditCategorySelect {
                 max-width: 100%;
@@ -1895,36 +1970,50 @@
                     <div class="dashboard-container">
                         <div class="date-filter-wrapper">
                             <div class="date-filter-layout">
-                        <div class="date-filter-picker">
-                            <label style="display: block; margin-bottom: 8px; color: #002857; font-weight: bold; font-size: 14px;"><i class="bi bi-calendar-event"></i> Historique - Sélectionner une date :</label>
-                            <select id="dateHistorySelect">
-                                <option value="">-- Toutes les dates --</option>
-                            </select>
+                                <div class="date-filter-picker">
+                                    <label for="periodTypeSelect"><i class="bi bi-calendar-event"></i> Période de l'audit</label>
+                                    <select id="periodTypeSelect">
+                                        <option value="day">Jour</option>
+                                        <option value="week">Semaine</option>
+                                        <option value="month">Mois</option>
+                                    </select>
+                                </div>
+                                <div class="date-filter-picker">
+                                    <label for="periodDateInput">Date de référence</label>
+                                    <input id="periodDateInput" type="date">
+                                </div>
+                                <div id="categorySummaryBar" class="category-summary-bar"></div>
+                            </div>
+                            <div id="focusSloganBanner" class="focus-slogan-banner"></div>
                         </div>
-                        <div id="categorySummaryBar" class="category-summary-bar"></div>
-                    </div>
-                    <div id="focusSloganBanner" class="focus-slogan-banner"></div>
-                </div>
-
-                <div class="chart-wrapper">
-                    <h2><i class="bi bi-bar-chart-line"></i> Statistiques - Moyenne par Section</h2>
-                    <canvas id="chartMoyenne"></canvas>
-                </div>
-                
-                <div class="chart-wrapper">
-                    <h2><i class="bi bi-pie-chart"></i> Résultats par Section (Catégorie)</h2>
-                    <div style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
-                        <div>
-                            <label style="display: block; margin-bottom: 8px; color: #002857; font-weight: bold; font-size: 14px;"><i class="bi bi-tags"></i> Catégorie d'Audit :</label>
-                            <select id="auditCategorySelect">
-                                <option value="">-- Sélectionner une catégorie --</option>
-                            </select>
+                        <div class="audit-overview" aria-live="polite">
+                            <h2><i class="bi bi-graph-up"></i> Résultat moyen des audits</h2>
+                            <div class="audit-score">
+                                <div class="audit-score-value" id="averageScoreValue">—</div>
+                                <div class="audit-score-details">
+                                    <div id="averageScoreTotals">Aucun audit sur cette période</div>
+                                    <div><strong id="averageAuditCount">0</strong> audit(s) réalisé(s)</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="discrepancy-overview">
+                            <h2><i class="bi bi-exclamation-triangle"></i> Écarts relevés</h2>
+                            <div id="dashboardDiscrepancies" class="discrepancy-list" aria-live="polite"></div>
+                        </div>
+                        <div class="chart-wrapper">
+                            <h2><i class="bi bi-pie-chart"></i> Résultats par Section (Catégorie)</h2>
+                            <div style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
+                                <div>
+                                    <label style="display: block; margin-bottom: 8px; color: #002857; font-weight: bold; font-size: 14px;"><i class="bi bi-tags"></i> Catégorie d'Audit :</label>
+                                    <select id="auditCategorySelect">
+                                        <option value="">-- Sélectionner une catégorie --</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <canvas id="chartByLine"></canvas>
                         </div>
                     </div>
-                    <canvas id="chartByLine"></canvas>
                 </div>
-            </div>
-        </div>
 
         <div id="pdca-section" class="content-section">
             <div class="pdca-container">
@@ -2541,18 +2630,13 @@
                 await batch.commit();
                 cachedResults = [];
 
-            if (charts.chartMoyenne) {
-                charts.chartMoyenne.destroy();
-                charts.chartMoyenne = null;
-            }
             if (charts.chartByLine) {
                 charts.chartByLine.destroy();
                 charts.chartByLine = null;
             }
 
+            initDashboard();
             initPDCA();
-            updateCategorySummaryChips(selectedDate);
-            updateTodayFocusAlert();
             alert('Les données d\'audit ont été supprimées.');
             } catch (err) {
                 console.error('Erreur suppression:', err);
@@ -3275,24 +3359,171 @@
             const title = document.getElementById('dashboardResultsTitle');
             if (!title) return;
 
-            const today = new Date().toLocaleDateString('fr-FR');
-            if (!dateFilter) {
-                title.innerHTML = '<i class="bi bi-graph-up"></i> Résultats de Gemba - toutes les dates';
-            } else if (dateFilter === today) {
-                title.innerHTML = '<i class="bi bi-graph-up"></i> Résultats de Gemba d\'aujourd\'hui';
-            } else {
-                title.innerHTML = `<i class="bi bi-graph-up"></i> Résultats de Gemba du ${dateFilter}`;
-            }
+            title.innerHTML = `<i class="bi bi-graph-up"></i> Résultats de Gemba — ${getSelectedPeriodLabel()}`;
         }
 
         // ===== DASHBOARD FUNCTIONS =====
         let charts = {};
-        let selectedDate = null;  // Store the selected date filter
+        let selectedPeriodType = 'day';
+        let selectedPeriodValue = toDateKey(new Date());
+        let selectedDate = new Date().toLocaleDateString('fr-FR');
         let dateFilterInitialized = false;
         let pdcaRows = [];
         let pdcaCompletionStatus = {};
         let pdcaRowLookup = {};
         let pdcaEditingRowId = null;
+
+        function getSelectedPeriodBounds() {
+            let start;
+            let end;
+
+            if (selectedPeriodType === 'month') {
+                const parts = selectedPeriodValue.split('-').map(Number);
+                start = new Date(parts[0], parts[1] - 1, 1);
+                end = new Date(parts[0], parts[1], 1);
+            } else {
+                start = new Date(`${selectedPeriodValue}T00:00:00`);
+                if (selectedPeriodType === 'week') {
+                    start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+                    end = new Date(start);
+                    end.setDate(end.getDate() + 7);
+                } else {
+                    end = new Date(start);
+                    end.setDate(end.getDate() + 1);
+                }
+            }
+
+            return { start, end };
+        }
+
+        function getSelectedPeriodLabel() {
+            const { start, end } = getSelectedPeriodBounds();
+            if (selectedPeriodType === 'month') {
+                return start.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+            }
+            if (selectedPeriodType === 'week') {
+                const lastDay = new Date(end);
+                lastDay.setDate(lastDay.getDate() - 1);
+                return `semaine du ${start.toLocaleDateString('fr-FR')} au ${lastDay.toLocaleDateString('fr-FR')}`;
+            }
+            return start.toLocaleDateString('fr-FR');
+        }
+
+        function filterAuditsForSelectedPeriod(audits = cachedResults) {
+            const { start, end } = getSelectedPeriodBounds();
+            if (isNaN(start.getTime()) || isNaN(end.getTime())) return [];
+            return audits.filter(audit => {
+                const auditDate = new Date(audit.timestamp);
+                return !isNaN(auditDate.getTime()) && auditDate >= start && auditDate < end;
+            });
+        }
+
+        function updateDashboardOverview() {
+            const periodAudits = filterAuditsForSelectedPeriod();
+            let totalOK = 0;
+            let totalQuestions = 0;
+
+            periodAudits.forEach(audit => {
+                const responseLists = Array.isArray(audit.responses) ? audit.responses : [];
+                const computedResponses = responseLists.reduce((all, section) => {
+                    return all.concat(Array.isArray(section) ? section : []);
+                }, []);
+                const auditQuestions = Number(audit.totalQuestions);
+                const auditOK = Number(audit.totalOK);
+                totalQuestions += Number.isFinite(auditQuestions) && auditQuestions > 0
+                    ? auditQuestions
+                    : computedResponses.length;
+                totalOK += Number.isFinite(auditOK) && auditQuestions > 0
+                    ? auditOK
+                    : computedResponses.filter(answer => answer === 'OK').length;
+            });
+
+            const score = totalQuestions > 0 ? (totalOK / totalQuestions) * 100 : null;
+            document.getElementById('averageScoreValue').textContent = score === null ? '—' : `${score.toFixed(1)}%`;
+            document.getElementById('averageScoreTotals').textContent = score === null
+                ? 'Aucun audit sur cette période'
+                : `${totalOK} réponse(s) OK sur ${totalQuestions}`;
+            document.getElementById('averageAuditCount').textContent = periodAudits.length;
+            renderDashboardDiscrepancies(periodAudits);
+        }
+
+        function renderDashboardDiscrepancies(audits) {
+            const list = document.getElementById('dashboardDiscrepancies');
+            const discrepancies = [];
+            const labelMap = {
+                'Amélioration_continue': 'Amélioration continue',
+                'Matière': 'Matière',
+                'Standard': 'Standard'
+            };
+
+            audits.forEach(audit => {
+                const auditDate = new Date(audit.timestamp);
+                const responsesBySection = Array.isArray(audit.responses) ? audit.responses : [];
+                const detailsBySection = Array.isArray(audit.discrepancies) ? audit.discrepancies : [];
+                sectionOrder.forEach((section, sectionIndex) => {
+                    const responses = Array.isArray(responsesBySection[sectionIndex]) ? responsesBySection[sectionIndex] : [];
+                    const details = Array.isArray(detailsBySection[sectionIndex]) ? detailsBySection[sectionIndex] : [];
+                    responses.forEach((answer, questionIndex) => {
+                        if (answer !== 'NOK') return;
+                        discrepancies.push({
+                            timestamp: auditDate,
+                            workstation: audit.workstation || 'Section non précisée',
+                            category: labelMap[section] || section,
+                            question: (questionsData[section] || [])[questionIndex] || `Question ${questionIndex + 1}`,
+                            details: details[questionIndex] || {}
+                        });
+                    });
+                });
+            });
+
+            discrepancies.sort((a, b) => b.timestamp - a.timestamp);
+            list.replaceChildren();
+            if (discrepancies.length === 0) {
+                const emptyMessage = document.createElement('p');
+                emptyMessage.className = 'discrepancy-empty';
+                emptyMessage.textContent = 'Aucun écart relevé sur cette période.';
+                list.appendChild(emptyMessage);
+                return;
+            }
+
+            discrepancies.forEach(discrepancy => {
+                const card = document.createElement('article');
+                card.className = 'discrepancy-card';
+                const header = document.createElement('div');
+                header.className = 'discrepancy-card-header';
+                const location = document.createElement('span');
+                location.textContent = `${discrepancy.workstation} · ${discrepancy.category}`;
+                const date = document.createElement('time');
+                date.dateTime = discrepancy.timestamp.toISOString();
+                date.textContent = discrepancy.timestamp.toLocaleString('fr-FR');
+                header.append(location, date);
+
+                const question = document.createElement('p');
+                question.className = 'discrepancy-question';
+                question.textContent = discrepancy.question;
+                const details = document.createElement('div');
+                details.className = 'discrepancy-details';
+                if (discrepancy.details.description) {
+                    const description = document.createElement('div');
+                    description.textContent = `Écart : ${discrepancy.details.description}`;
+                    details.appendChild(description);
+                }
+                if (discrepancy.details.action) {
+                    const action = document.createElement('div');
+                    action.textContent = `Action : ${discrepancy.details.action}`;
+                    details.appendChild(action);
+                }
+                if (discrepancy.details.pilote) {
+                    const pilot = document.createElement('div');
+                    pilot.textContent = `Pilote : ${discrepancy.details.pilote}`;
+                    details.appendChild(pilot);
+                }
+
+                card.append(header, question);
+                if (details.childNodes.length > 0) card.appendChild(details);
+                list.appendChild(card);
+            });
+        }
 
         function getPDCACompletionKey(audit, sectionIndex, questionIndex) {
             const lineValue = audit.line || audit.machineNumber || '';
@@ -3341,10 +3572,8 @@
         }
 
         function initDashboard() {
-            loadDateHistory();
             loadAuditCategorySelect();
-            displayAverageByWorkstationChart();
-            updateCategorySummaryChips(selectedDate);
+            loadDateHistory();
 
             // GSAP animations dashboard
             gsap.fromTo('.dashboard-container .chart-wrapper',
@@ -3379,10 +3608,10 @@
             const slogan = categoryNames
                 .map(category => slogans[category] || 'Ensemble vers l’excellence opérationnelle')
                 .join(' • ');
-            const todayStr = new Date().toLocaleDateString('fr-FR');
-            const focusPrefix = !dateFilter || dateFilter === todayStr
+            const isToday = selectedPeriodType === 'day' && selectedPeriodValue === toDateKey(new Date());
+            const focusPrefix = isToday
                 ? "Aujourd'hui focus"
-                : `Focus du ${dateFilter}`;
+                : `Focus ${dateFilter || getSelectedPeriodLabel()}`;
             focusAlert.innerHTML = `<span class="focus-icon">😡</span><span class="focus-text">${focusPrefix} ${categoryLabel} (${percent.toFixed(1)}%)</span>`;
             focusAlert.style.display = 'flex';
 
@@ -3408,26 +3637,7 @@
             const allData = cachedResults;
             console.log('Chips - Total résultats:', allData.length, 'Date filter:', dateFilter);
             
-            // Si aucune date n'est sélectionnée, afficher 0% pour toutes les catégories
-            if (!dateFilter) {
-                sectionOrder.forEach(section => {
-                    const chip = document.createElement('div');
-                    chip.className = 'category-chip';
-                    chip.textContent = `${labelMap[section] || section}: 0.0%`;
-                    categorySummaryBar.appendChild(chip);
-                });
-                gsap.fromTo('.category-chip',
-                    { opacity: 0, y: 15, scale: 0.9 },
-                    { opacity: 1, y: 0, scale: 1, duration: 0.4, stagger: 0.08, ease: 'back.out(1.3)' }
-                );
-                return;
-            }
-            
-            // Filtrer par date
-            let filteredData = allData.filter(audit => {
-                const auditDate = new Date(audit.timestamp).toLocaleDateString('fr-FR');
-                return auditDate === dateFilter;
-            });
+            const filteredData = filterAuditsForSelectedPeriod(allData);
             
             console.log('Chips - Données filtrées:', filteredData.length);
 
@@ -3474,12 +3684,7 @@
         }
 
         function updateTodayFocusAlert(dateFilter = null) {
-            const allData = cachedResults;
-            const targetDate = dateFilter || new Date().toLocaleDateString('fr-FR');
-            const todayData = allData.filter(audit => {
-                const auditDate = new Date(audit.timestamp).toLocaleDateString('fr-FR');
-                return auditDate === targetDate;
-            });
+            const todayData = filterAuditsForSelectedPeriod();
 
             if (todayData.length === 0) {
                 hideFocusAlert();
@@ -3524,7 +3729,7 @@
                 return;
             }
 
-            showFocusAlert(lowestSections.join(' / '), lowestPercent, dateFilter);
+            showFocusAlert(lowestSections.join(' / '), lowestPercent, getSelectedPeriodLabel());
         }
 
         function initPDCA() {
@@ -4192,67 +4397,54 @@
         window.deletePDCAEntry = deletePDCAEntry;
 
         function loadDateHistory() {
-            const allData = cachedResults;
-            const dateHistorySelect = document.getElementById('dateHistorySelect');
-            const today = new Date().toLocaleDateString('fr-FR');
-            
-            // Extract unique dates
-            const uniqueDates = new Set();
-            allData.forEach(audit => {
-                const date = new Date(audit.timestamp).toLocaleDateString('fr-FR');
-                uniqueDates.add(date);
-            });
-            if (!uniqueDates.has(today)) {
-                uniqueDates.add(today);
-            }
-
-            // Sort dates in descending order (newest first)
-            const sortedDates = Array.from(uniqueDates).sort((a, b) => {
-                return new Date(b) - new Date(a);
-            });
-
-            // Clear previous options except the first one
-            dateHistorySelect.innerHTML = '<option value="">-- Toutes les dates --</option>';
-
-            // Add date options
-            sortedDates.forEach(date => {
-                const option = document.createElement('option');
-                option.value = date;
-                option.textContent = date;
-                dateHistorySelect.appendChild(option);
-            });
-
-            // Par défaut, afficher les résultats d'aujourd'hui.
-            // Conserver la date choisie lors des actualisations en temps réel.
+            const typeSelect = document.getElementById('periodTypeSelect');
+            const dateInput = document.getElementById('periodDateInput');
             if (!dateFilterInitialized) {
-                selectedDate = today;
+                typeSelect.value = selectedPeriodType;
+                dateInput.type = 'date';
+                dateInput.value = selectedPeriodValue;
                 dateFilterInitialized = true;
-            } else if (selectedDate && !sortedDates.includes(selectedDate)) {
-                selectedDate = today;
             }
-            dateHistorySelect.value = selectedDate;
 
-            // Replace the listener to avoid duplicate filters after real-time refreshes.
-            dateHistorySelect.onchange = function() {
-                selectedDate = this.value || null;
-                // Refresh both charts when date is selected
-                displayAverageByWorkstationChart(selectedDate);
-                updateChartByLineForCategoryAndWorkstation();
-                updateCategorySummaryChips(selectedDate);
-                updateTodayFocusAlert(selectedDate);
-                updateDate(selectedDate);
-                updateDashboardResultsTitle(selectedDate);
+            typeSelect.onchange = function() {
+                const previousValue = dateInput.value;
+                selectedPeriodType = this.value;
+                dateInput.type = selectedPeriodType === 'month' ? 'month' : 'date';
+                dateInput.value = selectedPeriodType === 'month'
+                    ? previousValue.slice(0, 7)
+                    : (previousValue.length === 7 ? `${previousValue}-01` : previousValue);
+                refreshDashboardPeriod();
             };
+            dateInput.onchange = refreshDashboardPeriod;
+            refreshDashboardPeriod();
+        }
 
-            displayAverageByWorkstationChart(selectedDate);
+        function refreshDashboardPeriod() {
+            const typeSelect = document.getElementById('periodTypeSelect');
+            const dateInput = document.getElementById('periodDateInput');
+            selectedPeriodType = typeSelect.value;
+            if (!dateInput.value) {
+                dateInput.value = selectedPeriodType === 'month'
+                    ? toDateKey(new Date()).slice(0, 7)
+                    : toDateKey(new Date());
+            }
+            selectedPeriodValue = dateInput.value;
+            const dateValue = selectedPeriodType === 'month'
+                ? `${selectedPeriodValue}-01`
+                : selectedPeriodValue;
+            selectedDate = new Date(`${dateValue}T00:00:00`).toLocaleDateString('fr-FR');
+
+            updateDashboardOverview();
             updateCategorySummaryChips(selectedDate);
             updateTodayFocusAlert(selectedDate);
             updateDate(selectedDate);
             updateDashboardResultsTitle(selectedDate);
+            updateChartByLineForCategoryAndWorkstation();
         }
 
         function loadAuditCategorySelect() {
             const categorySelect = document.getElementById('auditCategorySelect');
+            const selectedCategory = categorySelect.value;
             categorySelect.innerHTML = '<option value="">-- Sélectionner une catégorie d\'audit --</option>';
             
             sectionOrder.forEach(section => {
@@ -4261,10 +4453,11 @@
                 option.textContent = section;
                 categorySelect.appendChild(option);
             });
+            categorySelect.value = selectedCategory;
 
-            categorySelect.addEventListener('change', function() {
+            categorySelect.onchange = function() {
                 updateChartByLineForCategoryAndWorkstation();
-            });
+            };
         }
 
         function updateChartByLineForCategoryAndWorkstation() {
@@ -4284,15 +4477,7 @@
         function displayChartByLineForCategoryAndWorkstation(auditCategory) {
             const categoryIndex = sectionOrder.indexOf(auditCategory);
             
-            // Si aucune date n'est sélectionnée, afficher un graphe vide (0%)
-            let filteredData = [];
-            if (selectedDate) {
-                const allData = cachedResults;
-                filteredData = allData.filter(audit => {
-                    const auditDate = new Date(audit.timestamp).toLocaleDateString('fr-FR');
-                    return auditDate === selectedDate;
-                });
-            }
+            const filteredData = filterAuditsForSelectedPeriod();
             
             // Afficher le canvas
             document.getElementById('chartByLine').style.display = 'block';
@@ -4339,102 +4524,6 @@
                     labels: labels,
                     datasets: [{
                         label: 'Moyenne ' + auditCategory + ' par section',
-                        data: percentages,
-                        backgroundColor: percentages.map(p => getColorForPercent(p)),
-                        borderColor: '#002857',
-                        borderWidth: 1
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: true,
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            max: 100,
-                            ticks: {
-                                callback: function(value) {
-                                    return value + '%';
-                                }
-                            }
-                        }
-                    },
-                    plugins: {
-                        legend: {
-                            display: true,
-                            labels: {
-                                color: '#002857',
-                                font: {
-                                    size: 14,
-                                    weight: 'bold'
-                                }
-                            }
-                        }
-                    }
-                }
-            });
-        }
-
-        function displayAverageByWorkstationChart(dateFilter = null) {
-            // Si aucune date n'est sélectionnée, afficher TOUTES les données
-            const allData = cachedResults;
-            console.log('Chart data - Total résultats:', allData.length, 'Date filter:', dateFilter);
-            
-            let filteredData = [];
-            if (dateFilter) {
-                filteredData = allData.filter(audit => {
-                    const auditDate = new Date(audit.timestamp).toLocaleDateString('fr-FR');
-                    return auditDate === dateFilter;
-                });
-            } else {
-                // Pas de filtre = afficher toutes les données
-                filteredData = allData;
-            }
-            
-            console.log('Chart data - Données filtrées:', filteredData.length);
-            
-            const workstationStats = {};
-
-            // Initialiser les statistiques par workstation
-            ['CRA', 'WPA', 'X1310_PDB', 'X1310_BODY', 'X1310_EGR', 'ENGINE', 'Smalls_NISSAN'].forEach(ws => {
-                workstationStats[ws] = { ok: 0, total: 0 };
-            });
-
-            // Compter les réponses OK par workstation
-            // Utiliser totalOK et totalQuestions stockés dans chaque audit
-            filteredData.forEach(audit => {
-                const workstation = audit.workstation;
-                console.log('Processing audit:', workstation, 'totalOK:', audit.totalOK, 'totalQ:', audit.totalQuestions);
-                if (workstationStats[workstation]) {
-                    workstationStats[workstation].ok += (audit.totalOK || 0);
-                    workstationStats[workstation].total += (audit.totalQuestions || 0);
-                }
-            });
-            
-            console.log('Workstation stats:', workstationStats);
-
-            const labels = [];
-            const percentages = [];
-
-            ['CRA', 'WPA', 'X1310_PDB', 'X1310_BODY', 'X1310_EGR', 'ENGINE', 'Smalls_NISSAN'].forEach(ws => {
-                labels.push(ws);
-                const stats = workstationStats[ws];
-                const percent = stats.total > 0 ? (stats.ok / stats.total * 100).toFixed(1) : 0;
-                percentages.push(percent);
-            });
-
-            const ctx = document.getElementById('chartMoyenne').getContext('2d');
-            
-            if (charts.chartMoyenne) {
-                charts.chartMoyenne.destroy();
-            }
-
-            charts.chartMoyenne = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: 'Moyenne par Section (%)',
                         data: percentages,
                         backgroundColor: percentages.map(p => getColorForPercent(p)),
                         borderColor: '#002857',
@@ -4809,11 +4898,12 @@
 
         // Mettre à jour la date tous les jours à minuit
         setInterval(function() {
-            if (!selectedDate) {
-                updateDate();
-                updateTodayFocusAlert();
+            const today = toDateKey(new Date());
+            if (selectedPeriodType === 'day' && selectedPeriodValue !== today) {
+                document.getElementById('periodDateInput').value = today;
+                refreshDashboardPeriod();
             }
-        }, 1000);
+        }, 60000);
 
         // ===== INITIALISATION ASYNC - Charger Firebase et cacher l'overlay =====
         function hideOverlayAndStart() {
